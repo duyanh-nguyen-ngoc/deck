@@ -1,8 +1,8 @@
 # STATUS.md — Project Progress & Handoff Ledger
 
-- **Current Phase**: Phase 7 — Plugin System (Complete — awaiting review checkpoint)
-- **Active Branch**: `phase-7`
-- **Next Task**: Phase 7 review checkpoint — results presented; wait for approval to merge `phase-7` → `main`.
+- **Current Phase**: Phase 8 — Native Windows System Tray App (Complete — awaiting review checkpoint)
+- **Active Branch**: `phase-8`
+- **Next Task**: Phase 8 review checkpoint — results presented; wait for approval to merge `phase-8` → `main`.
 
 ---
 
@@ -32,7 +32,7 @@
 | 22 | Phase 7 | [Plugin Store, No-Code Runtime & APIs](tasks/22-plugin-store-and-nocode-runtime.md) | `phase-7` | `done` | `feat(agent): add plugin store, permissions, no-code runtime, and APIs` | TDD: local/GitHub install, host allowlist, `/api/plugins*` |
 | 23 | Phase 7 | [Isolated Code-Plugin Host (RPC)](tasks/23-plugin-code-host-rpc.md) | `phase-7` | `done` | `feat(agent): add isolated plugin host with permission-checked NDJSON RPC` | TDD: child process NDJSON RPC, scoped storage, logs, `plugin-card-action` |
 | 24 | Phase 7 | [Phone Plugin Renderers & Manage Tab](tasks/24-plugin-ui-renderers-and-manage-tab.md) | `phase-7` | `done` | `feat(ui): add safe plugin renderers and management plugins tab` | 8 renderers in `apps/deck`, Plugins tab in `apps/manage` + E2E smoke test |
-| 25 | Phase 8 | [Windows System Tray App (`Deck.exe`)](tasks/25-windows-tray-app-and-shortcut.md) | `phase-8` | `pending` | — | Windowless `csc.exe` tray app, Job Object cleanup, Start Menu shortcut |
+| 25 | Phase 8 | [Windows System Tray App (`Deck.exe`)](tasks/25-windows-tray-app-and-shortcut.md) | `phase-8` | `done` | `feat(tray): add windowless Deck.exe system tray app and build scripts` | Windowless `csc.exe` tray app, Job Object cleanup, Start Menu shortcut |
 
 ---
 
@@ -70,3 +70,4 @@ _None._ (The earlier CoreAudio blocker was resolved: `IMMDevice.Activate` must b
 - **2026-11-28 (Phase 7 complete)**: tasks 21–24 committed and pushed to `origin/phase-7`. `npm run typecheck` 0 errors, `npm test` 20 files / 200 tests, `npm run build` clean. Zero `dangerouslySetInnerHTML` in `apps/deck`/`apps/manage`. End-to-end smoke on `:7429`: installed a local code-plugin fixture through the Plugins tab (installed with `granted: null`), checked notify permission and granted it, dragged its widget onto the Shortcuts grid, clicked Save; the phone tab immediately rendered `Plugin live` with a `Press me` card button, and clicking it dispatched `plugin-card-action` over WS, which produced the toast `Card pressed / ping:{"from":"card"}`. Agent + plugin child shut down cleanly with zero lingering processes. Note: pre-existing `RUST_PLAN.md` and `tasks/rust/*.md` planning docs were present in the working tree and got included in the task-23 commit; they were not authored or modified as part of Phase 7 work. Awaiting approval to merge `phase-7` into `main`.
 - **2026-11-28 (Phase 7 planned)**: Added Nookdeck-compatible Plugin System specs (`tasks/21`–`24`) for `phase-7`. Ready to create `phase-7` from `main` and execute `tasks/21-plugin-schema-and-manifest.md`.
 - **2026-11-28 (Phase 8 planned)**: Added native Windows System Tray app spec (`tasks/25-windows-tray-app-and-shortcut.md`) for `phase-8` (`Deck.exe` compiled via built-in `csc.exe` + Start Menu shortcut).
+- **2026-11-28 (Phase 8 complete)**: task 25 implemented and pushed to `origin/phase-8`. `npm run typecheck` 0 errors, `npm test` 20 files / 200 tests, `npm run build:app` clean (`csc.exe /target:winexe` produced `dist\Deck.exe`, 17,920 bytes). Live smoke: first launch had `MainWindowHandle=0` (no console), `GET /api/hello` → 200 with PIN, `~/.deck/logs/agent.log` written; second launch exited immediately leaving exactly one `Deck.exe`; after stopping `Deck.exe`, zero orphan `node.exe` (agent/plugin host) and zero helper `powershell.exe` remained. Both install/build scripts parse cleanly; `install-app.ps1` was not executed (it would install a Start Menu shortcut). Awaiting approval to merge `phase-8` into `main`.

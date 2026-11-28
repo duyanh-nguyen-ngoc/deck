@@ -17,6 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "npm run build -w @deck/shared && npm run build -w @deck/agent && npm run build -w @deck/deck && npm run build -w @deck/manage",
+    "build:app": "npm run build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-tray.ps1",
     "dev": "node apps/agent/src/index.ts"
   },
   "devDependencies": {
