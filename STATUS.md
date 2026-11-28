@@ -1,8 +1,8 @@
 # STATUS.md — Project Progress & Handoff Ledger
 
-- **Current Phase**: Phase 1 — Monorepo Scaffold & Shared Core (Not Started)
-- **Active Branch**: `main`
-- **Next Task**: [`tasks/01-monorepo-scaffold.md`](tasks/01-monorepo-scaffold.md)
+- **Current Phase**: Phase 1 — Monorepo Scaffold & Shared Core (Complete — awaiting review checkpoint)
+- **Active Branch**: `phase-1`
+- **Next Task**: Phase 1 review checkpoint — present results and wait for approval to merge `phase-1` → `main` and start Phase 2.
 
 ---
 
@@ -10,9 +10,9 @@
 
 | ID | Phase | Task | Branch | Status | Commit | Notes |
 |---|---|---|---|---|---|---|
-| 01 | Phase 1 | [Monorepo Scaffold & Tooling](tasks/01-monorepo-scaffold.md) | `phase-1` | `pending` | — | npm workspaces, tsconfig, Vitest, MIT notices |
-| 02 | Phase 1 | [Shared Schema & WS Chunked Framing](tasks/02-shared-schema-and-frames.md) | `phase-1` | `pending` | — | TDD: types, `itemId`-only action refs, 256 KB chunker |
-| 03 | Phase 1 | [Shared Grid Math & Default Layout](tasks/03-shared-grid-and-default-layout.md) | `phase-1` | `pending` | — | TDD: bounds, overlap, auto-place, reflow, Phase 1 review |
+| 01 | Phase 1 | [Monorepo Scaffold & Tooling](tasks/01-monorepo-scaffold.md) | `phase-1` | `done` | `chore(repo): scaffold npm workspaces with TypeScript 7 and Vitest` | npm workspaces, tsconfig, Vitest, MIT notices |
+| 02 | Phase 1 | [Shared Schema & WS Chunked Framing](tasks/02-shared-schema-and-frames.md) | `phase-1` | `done` | `feat(shared): add schema types, client guards, and 256 KB ws framing` | TDD: types, `itemId`-only action refs, 256 KB chunker |
+| 03 | Phase 1 | [Shared Grid Math & Default Layout](tasks/03-shared-grid-and-default-layout.md) | `phase-1` | `done` | `feat(shared): add grid math, layout validation, and default deck` | TDD: bounds, overlap, auto-place, reflow, Phase 1 review |
 | 04 | Phase 2 | [Config Store & Undo History](tasks/04-config-store-and-undo.md) | `phase-2` | `pending` | — | TDD: `~/.deck/` atomic JSON, 20-snapshot undo |
 | 05 | Phase 2 | [Security Guards & PIN Rate Limiter](tasks/05-security-guards-and-ratelimit.md) | `phase-2` | `pending` | — | TDD: localhost CSRF/Host/Origin, WS Origin, 5/min 429 |
 | 06 | Phase 2 | [Pairing Auth & LAN Discovery](tasks/06-pairing-and-lan-discovery.md) | `phase-2` | `pending` | — | TDD: 6-digit PIN, SHA-256 cookies, LAN IPv4 + QR |
@@ -49,3 +49,4 @@ _None._
 ## Session Handoff Notes
 
 - **2026-11-28**: Initialized repo with `PLAN.md`, `AGENTS.md`, `STATUS.md`, and 18 core + 2 optional task specs. Ready to create branch `phase-1` and execute `tasks/01-monorepo-scaffold.md`.
+- **2026-11-28**: Phase 1 complete on `phase-1` (tasks 01–03, 3 atomic commits, 48 tests passing, typecheck + build clean). Toolchain resolved to TypeScript 7.0.2 / Vitest 5.1.2 / Node 26.13.1. Notable decisions: relative imports use `.ts` specifiers with `allowImportingTsExtensions` + `rewriteRelativeImportExtensions`; `@deck/shared` is aliased in `vitest.config.ts`; the agent ships as TypeScript source and its `build` script is a typecheck (a `tsc` emit pulled shared sources outside `rootDir`). Awaiting explicit user approval to merge into `main` and begin Phase 2. No live Windows smoke test is required for Phase 1.

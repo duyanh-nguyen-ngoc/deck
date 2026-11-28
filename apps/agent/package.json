@@ -1,0 +1,17 @@
+{
+  "name": "@deck/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Deck local agent: HTTP + WebSocket server and Windows platform adapter.",
+  "main": "./src/index.ts",
+  "bin": {
+    "deck": "./src/index.ts"
+  },
+  "dependencies": {
+    "@deck/shared": "*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}

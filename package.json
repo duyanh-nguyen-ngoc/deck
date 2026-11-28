@@ -1,0 +1,27 @@
+{
+  "name": "deck",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first LAN control deck agent with a phone touch panel and desktop management UI.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p packages/shared/tsconfig.json && tsc -p apps/agent/tsconfig.json && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "npm run build -w @deck/shared && npm run build -w @deck/agent",
+    "dev": "node apps/agent/src/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

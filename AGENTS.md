@@ -27,11 +27,12 @@
   - Only commit when the task passes **all** verification gates (`npm run typecheck` + `npm test` + any task-specific build/smoke check).
   - Include the `STATUS.md` update (`done` + short commit note) in the same commit or immediately commit `STATUS.md` with it.
   - Use conventional commit prefixes: `feat(shared): ...`, `feat(agent): ...`, `feat(win32): ...`, `feat(deck): ...`, `feat(manage): ...`, `chore(repo): ...`.
+  - Immediately push the active phase branch to GitHub after every completed task commit: `git push -u origin phase-N`.
 - **Phase Review Checkpoint (MANDATORY)**:
   - When every task in `phase-N` is marked `done` and the phase's live smoke test passes:
     1. Update `STATUS.md` (`Current Phase`, `Session Handoff Notes`).
-    2. **STOP**. Do **not** merge `phase-N` into `main` or `git push` automatically.
-    3. Present a concise summary of all completed tasks, verification outputs, and live smoke test results to the user, and wait for explicit approval to merge into `main` and start `phase-(N+1)`.
+    2. Ensure the latest `phase-N` commits are pushed to GitHub (`git push -u origin phase-N`), then **STOP**. Do **not** merge `phase-N` into `main` automatically.
+    3. Present a concise summary of all completed tasks, verification outputs, and live smoke test results to the user, and wait for explicit approval to merge `phase-N` into `main`, run `git push origin main`, and start `phase-(N+1)`.
 
 ---
 
