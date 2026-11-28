@@ -1,0 +1,51 @@
+# STATUS.md — Project Progress & Handoff Ledger
+
+- **Current Phase**: Phase 1 — Monorepo Scaffold & Shared Core (Not Started)
+- **Active Branch**: `main`
+- **Next Task**: [`tasks/01-monorepo-scaffold.md`](tasks/01-monorepo-scaffold.md)
+
+---
+
+## Core Backlog (Phases 1–6)
+
+| ID | Phase | Task | Branch | Status | Commit | Notes |
+|---|---|---|---|---|---|---|
+| 01 | Phase 1 | [Monorepo Scaffold & Tooling](tasks/01-monorepo-scaffold.md) | `phase-1` | `pending` | — | npm workspaces, tsconfig, Vitest, MIT notices |
+| 02 | Phase 1 | [Shared Schema & WS Chunked Framing](tasks/02-shared-schema-and-frames.md) | `phase-1` | `pending` | — | TDD: types, `itemId`-only action refs, 256 KB chunker |
+| 03 | Phase 1 | [Shared Grid Math & Default Layout](tasks/03-shared-grid-and-default-layout.md) | `phase-1` | `pending` | — | TDD: bounds, overlap, auto-place, reflow, Phase 1 review |
+| 04 | Phase 2 | [Config Store & Undo History](tasks/04-config-store-and-undo.md) | `phase-2` | `pending` | — | TDD: `~/.deck/` atomic JSON, 20-snapshot undo |
+| 05 | Phase 2 | [Security Guards & PIN Rate Limiter](tasks/05-security-guards-and-ratelimit.md) | `phase-2` | `pending` | — | TDD: localhost CSRF/Host/Origin, WS Origin, 5/min 429 |
+| 06 | Phase 2 | [Pairing Auth & LAN Discovery](tasks/06-pairing-and-lan-discovery.md) | `phase-2` | `pending` | — | TDD: 6-digit PIN, SHA-256 cookies, LAN IPv4 + QR |
+| 07 | Phase 2 | [HTTP/WS Server, Webhooks & CLI](tasks/07-http-ws-server-and-webhooks.md) | `phase-2` | `pending` | — | TDD + Phase 2 live smoke test |
+| 08 | Phase 3 | [Platform Interface, Keys & Action Runner](tasks/08-platform-interface-and-action-runner.md) | `phase-3` | `pending` | — | TDD: `Platform`, Win32 VK map, macro runner |
+| 09 | Phase 3 | [Win32 `native.cs` & Input/Audio Helper](tasks/09-win32-native-cs-and-input-helper.md) | `phase-3` | `pending` | — | Cached DLL, UTF-8 NDJSON, `SendInput`, Lock, CoreAudio |
+| 10 | Phase 3 | [Win32 Media Helper (GSMTC, Apps, Net)](tasks/10-win32-media-helper-gsmtc-apps-net.md) | `phase-3` | `pending` | — | `RunspacePool`, GSMTC `AsTask`, `.lnk` icons, procs, net |
+| 11 | Phase 3 | [Stats, GPU & Weather Services](tasks/11-stats-gpu-and-weather-services.md) | `phase-3` | `pending` | — | TDD + Phase 3 live Windows smoke test |
+| 12 | Phase 4 | [Deck App Shell, Legacy Vite & WS Client](tasks/12-deck-vite-legacy-and-ws-client.md) | `phase-4` | `pending` | — | TDD for client chunk assembly, Safari 12+ build |
+| 13 | Phase 4 | [Deck Pairing, Grid, Tiles & NoSleep](tasks/13-deck-pairing-grid-tiles-and-nosleep.md) | `phase-4` | `pending` | — | PIN screen, `?pin=`, 4 tile styles, silent video keep-awake |
+| 14 | Phase 4 | [Deck Widgets & Process Sheet](tasks/14-deck-widgets-and-process-sheet.md) | `phase-4` | `pending` | — | Clock, Metric, NowPlaying, Weather, Value + 320×568 smoke test |
+| 15 | Phase 5 | [Manage Shell, API Client & Pairing/Webhooks](tasks/15-manage-shell-api-and-pairing-devices.md) | `phase-5` | `pending` | — | React 19 + Tailwind v4, `x-deck: 1`, QR/PIN, devices, webhooks |
+| 16 | Phase 5 | [Manage Grid Editor & Device Frame](tasks/16-manage-grid-editor-and-device-frame.md) | `phase-5` | `pending` | — | Drag/resize, phone frames, page CRUD, Undo, Save → WS |
+| 17 | Phase 5 | [Manage Tile Inspector & Theme Editor](tasks/17-manage-tile-inspector-and-theme-editor.md) | `phase-5` | `pending` | — | Hotkey recorder, app picker, presets + Phase 5 E2E smoke test |
+| 18 | Phase 6 | [CLI Doctor & Task Scheduler Autostart](tasks/18-cli-doctor-and-autostart.md) | `phase-6` | `pending` | — | Firewall/network/helper checks + interactive logon task |
+
+---
+
+## Optional / Deferred Tasks
+
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| 19 | [LAN Self-Signed HTTPS](tasks/optional/19-lan-https-self-signed.md) | `deferred` | Unlocks Wake Lock & full PWA on LAN |
+| 20 | [MCP Layout Server (`deck mcp`)](tasks/optional/20-mcp-layout-server.md) | `deferred` | Stdio MCP tools for AI layout editing |
+
+---
+
+## Blockers
+
+_None._
+
+---
+
+## Session Handoff Notes
+
+- **2026-11-28**: Initialized repo with `PLAN.md`, `AGENTS.md`, `STATUS.md`, and 18 core + 2 optional task specs. Ready to create branch `phase-1` and execute `tasks/01-monorepo-scaffold.md`.
