@@ -14,7 +14,7 @@ describe('schema constants', () => {
     expect(WIDGET_KINDS).toContain('nowplaying')
     expect(WIDGET_KINDS).toContain('notifications')
     expect(ACTION_TYPES).toContain('macro')
-    expect(ACTION_TYPES).toHaveLength(10)
+    expect(ACTION_TYPES).toHaveLength(11)
   })
 })
 
@@ -55,6 +55,66 @@ describe('isAction', () => {
       action = { type: 'macro', steps: [{ action }] }
     }
     expect(isAction(action)).toBe(false)
+  })
+})
+
+describe('plugin schema', () => {
+  it('exposes the eight safe renderers and reverse-DNS id pattern', async () => {
+    const shared = await import('@deck/shared') as {
+      PLUGIN_RENDERERS: readonly string[]
+      PLUGIN_ID_RE: RegExp
+    }
+
+    expect(shared.PLUGIN_RENDERERS).toEqual([
+      'stat', 'gauge', 'text', 'list', 'chart', 'image', 'status', 'card',
+    ])
+    expect(shared.PLUGIN_ID_RE.test('dev.author.stocks')).toBe(true)
+    expect(shared.PLUGIN_ID_RE.test('Bad ID')).toBe(false)
+    expect(shared.PLUGIN_ID_RE.test('dev.author.stocks;evil')).toBe(false)
+  })
+
+  it('accepts plugin actions but rejects missing fields', async () => {
+    const { isAction } = await import('@deck/shared') as {
+      isAction(value: unknown): boolean
+    }
+
+    expect(isAction({ type: 'plugin', plugin: 'dev.me.obs', action: 'toggle' })).toBe(true)
+    expect(isAction({ type: 'plugin', plugin: 'dev.me.obs' })).toBe(false)
+    expect(isAction({ type: 'plugin', action: 'toggle' })).toBe(false)
+    expect(isAction({
+      type: 'plugin',
+      plugin: 'dev.me.obs',
+      action: 'toggle',
+      settings: { source: 'mic' },
+    })).toBe(true)
+  })
+
+  it('accepts reference-only plugin-card-action frames and rejects inline payloads', async () => {
+    const { isClientMessage } = await import('@deck/shared') as {
+      isClientMessage(value: unknown): boolean
+    }
+
+    expect(isClientMessage({
+      type: 'plugin-card-action',
+      pageId: 'home',
+      itemId: 'card-1',
+      action: 'play',
+    })).toBe(true)
+    expect(isClientMessage({
+      type: 'plugin-card-action',
+      pageId: 'home',
+      itemId: 'card-1',
+      action: 'play',
+      args: { index: 2 },
+    })).toBe(true)
+    expect(isClientMessage({
+      type: 'plugin-card-action',
+      pageId: 'home',
+      itemId: 'card-1',
+      action: 'play',
+      run: 'shell',
+    })).toBe(false)
+    expect(isClientMessage({ type: 'plugin-card-action', pageId: 'home', action: 'play' })).toBe(false)
   })
 })
 

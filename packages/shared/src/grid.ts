@@ -7,6 +7,7 @@
  */
 
 import {
+  PLUGIN_ID_RE,
   TILE_STYLES,
   THEME_MODES,
   WIDGET_KINDS,
@@ -19,6 +20,7 @@ import type {
   Layout,
   MetricOptions,
   Page,
+  PluginRef,
   Theme,
   WeatherOptions,
   WidgetItem,
@@ -224,6 +226,36 @@ function normalizeItem(
     if (isRecord(raw.clock)) widget.clock = { ...raw.clock } as ClockOptions
     if (isRecord(raw.metric)) widget.metric = { ...raw.metric } as MetricOptions
     if (isRecord(raw.weather)) widget.weather = { ...raw.weather } as WeatherOptions
+
+    if (raw.plugin !== undefined) {
+      if (!isRecord(raw.plugin)) {
+        throw new Error(`page item ${index} (${id}) has an invalid plugin reference`)
+      }
+      const pluginRef = raw.plugin
+      if (
+        typeof pluginRef.id !== 'string' ||
+        !PLUGIN_ID_RE.test(pluginRef.id) ||
+        typeof pluginRef.widget !== 'string' ||
+        pluginRef.widget.length === 0
+      ) {
+        throw new Error(`page item ${index} (${id}) has an invalid plugin reference`)
+      }
+
+      const plugin: PluginRef = { id: pluginRef.id, widget: pluginRef.widget }
+      if (isRecord(pluginRef.settings)) {
+        const settings: Record<string, string | number | boolean> = {}
+        for (const [key, value] of Object.entries(pluginRef.settings)) {
+          if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+            settings[key] = value
+          }
+        }
+        plugin.settings = settings
+      }
+      if (isRecord(pluginRef.view) && typeof pluginRef.view.style === 'string') {
+        plugin.view = { style: pluginRef.view.style }
+      }
+      widget.plugin = plugin
+    }
 
     item = widget
   }

@@ -11,9 +11,12 @@ import type { Action, ButtonItem, Item, MacroStep, TileStyle, WidgetItem } from 
 import { api } from '../api.ts'
 import type { AppInfo } from '../api.ts'
 
+export type PluginActionOption = { pluginId: string; actionId: string; label: string }
+
 export type TileInspectorProps = {
   item: Item | null
   onChange(next: Item): void
+  pluginActions?: PluginActionOption[]
 }
 
 const SWATCHES = ['#4f8cff', '#48d597', '#f0a35e', '#ff6b6b', '#b78bff', '#ffffff']
@@ -170,7 +173,15 @@ function MacroEditor({ steps, onChange }: { steps: MacroStep[]; onChange(steps: 
   )
 }
 
-function ActionEditor({ action, onChange }: { action: Action | undefined; onChange(action: Action | undefined): void }): JSX.Element {
+function ActionEditor({
+  action,
+  onChange,
+  pluginActions = [],
+}: {
+  action: Action | undefined
+  onChange(action: Action | undefined): void
+  pluginActions?: PluginActionOption[]
+}): JSX.Element {
   const type = action?.type ?? 'lock'
 
   function changeType(nextType: string): void {
@@ -184,7 +195,12 @@ function ActionEditor({ action, onChange }: { action: Action | undefined; onChan
                   : nextType === 'page' ? { type: 'page', page: 'home' }
                     : nextType === 'screenshot' ? { type: 'screenshot', mode: 'region' }
                       : nextType === 'macro' ? { type: 'macro', steps: [] }
-                        : { type: 'lock' }
+                        : nextType === 'plugin' ? {
+                            type: 'plugin' as const,
+                            plugin: pluginActions[0]?.pluginId ?? '',
+                            action: pluginActions[0]?.actionId ?? '',
+                          }
+                          : { type: 'lock' }
     onChange(next)
   }
 
@@ -228,6 +244,40 @@ function ActionEditor({ action, onChange }: { action: Action | undefined; onChan
         </select></label>
       )}
       {action?.type === 'macro' && <MacroEditor steps={action.steps} onChange={(steps) => onChange({ type: 'macro', steps })} />}
+      {action?.type === 'plugin' && (
+        <div className="mt-3">
+          <label className="block text-xs muted">Plugin action
+            <select
+              className="field mt-1"
+              value={`${action.plugin}::${action.action}`}
+              onChange={(event) => {
+                const [plugin, name] = event.target.value.split('::')
+                onChange({ type: 'plugin', plugin: plugin ?? '', action: name ?? '' })
+              }}
+            >
+              {pluginActions.map((entry) => (
+                <option key={`${entry.pluginId}::${entry.actionId}`} value={`${entry.pluginId}::${entry.actionId}`}>
+                  {entry.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs muted mt-2">Settings JSON
+            <textarea
+              className="field mt-1 h-16"
+              value={JSON.stringify(action.settings ?? {})}
+              onChange={(event) => {
+                try {
+                  const parsed = JSON.parse(event.target.value) as Record<string, string | number | boolean>
+                  onChange({ ...action, settings: parsed })
+                } catch {
+                  // Keep the last valid settings object while typing.
+                }
+              }}
+            />
+          </label>
+        </div>
+      )}
     </div>
   )
 }
@@ -264,7 +314,7 @@ function WeatherSearch({ item, onChange }: { item: WidgetItem; onChange(next: Wi
   )
 }
 
-export function TileInspector({ item, onChange }: TileInspectorProps): JSX.Element {
+export function TileInspector({ item, onChange, pluginActions = [] }: TileInspectorProps): JSX.Element {
   if (item === null) {
     return (
       <aside className="card w-80 shrink-0">
@@ -292,7 +342,7 @@ export function TileInspector({ item, onChange }: TileInspectorProps): JSX.Eleme
           ))}
         </div>
         <input className="field mt-2" value={button.color ?? ''} placeholder="#4f8cff" onChange={(event) => onChange({ ...button, color: event.target.value })} />
-        <ActionEditor action={button.action} onChange={(action) => onChange({ ...button, action })} />
+        <ActionEditor action={button.action} pluginActions={pluginActions} onChange={(action) => onChange({ ...button, action })} />
       </aside>
     )
   }

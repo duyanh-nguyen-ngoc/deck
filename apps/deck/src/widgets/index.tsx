@@ -6,6 +6,7 @@ import { MetricWidget } from './MetricWidget.tsx'
 import { NowPlayingWidget } from './NowPlayingWidget.tsx'
 import { WeatherWidget } from './WeatherWidget.tsx'
 import { NotificationsWidget, ValueWidget } from './ValueWidget.tsx'
+import { PluginWidget } from './PluginWidget.tsx'
 
 /** Maps a widget kind to its renderer. */
 export function renderWidget(props: WidgetProps): ComponentChildren {
@@ -26,6 +27,8 @@ export function renderWidget(props: WidgetProps): ComponentChildren {
       return <ValueWidget {...props} />
     case 'notifications':
       return <NotificationsWidget {...props} />
+    case 'plugin':
+      return <PluginWidget {...props} />
     default:
       return <span class="widget-placeholder">{props.item.widget}</span>
   }

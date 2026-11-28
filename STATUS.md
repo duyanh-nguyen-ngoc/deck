@@ -1,8 +1,8 @@
 # STATUS.md — Project Progress & Handoff Ledger
 
-- **Current Phase**: Phase 7 — Plugin System — In Progress
+- **Current Phase**: Phase 7 — Plugin System (Complete — awaiting review checkpoint)
 - **Active Branch**: `phase-7`
-- **Next Task**: [`tasks/21-plugin-schema-and-manifest.md`](tasks/21-plugin-schema-and-manifest.md) — `in_progress`
+- **Next Task**: Phase 7 review checkpoint — results presented; wait for approval to merge `phase-7` → `main`.
 
 ---
 
@@ -28,10 +28,10 @@
 | 16 | Phase 5 | [Manage Grid Editor & Device Frame](tasks/16-manage-grid-editor-and-device-frame.md) | `phase-5` | `done` | `feat(manage): add grid editor, device frames, and live layout preview` | Drag/resize, phone frames, page CRUD, Undo, Save → WS |
 | 17 | Phase 5 | [Manage Tile Inspector & Theme Editor](tasks/17-manage-tile-inspector-and-theme-editor.md) | `phase-5` | `done` | `feat(manage): add tile inspector, hotkey recorder, app picker, and theme presets` | Hotkey recorder, app picker, presets + Phase 5 E2E smoke test |
 | 18 | Phase 6 | [CLI Doctor & Task Scheduler Autostart](tasks/18-cli-doctor-and-autostart.md) | `phase-6` | `done` | `feat(agent): add read-only doctor command and interactive autostart scripts` | Firewall/network/helper checks + interactive logon task |
-| 21 | Phase 7 | [Plugin Schema & Manifest Validator](tasks/21-plugin-schema-and-manifest.md) | `phase-7` | `in_progress` | — | TDD: plugin schema, 8 safe renderers, `deck.json`/`nookdeck.json` parser |
-| 22 | Phase 7 | [Plugin Store, No-Code Runtime & APIs](tasks/22-plugin-store-and-nocode-runtime.md) | `phase-7` | `pending` | — | TDD: local/GitHub install, host allowlist, `/api/plugins*` |
-| 23 | Phase 7 | [Isolated Code-Plugin Host (RPC)](tasks/23-plugin-code-host-rpc.md) | `phase-7` | `pending` | — | TDD: child process NDJSON RPC, scoped storage, logs, `plugin-card-action` |
-| 24 | Phase 7 | [Phone Plugin Renderers & Manage Tab](tasks/24-plugin-ui-renderers-and-manage-tab.md) | `phase-7` | `pending` | — | 8 renderers in `apps/deck`, Plugins tab in `apps/manage` + E2E smoke test |
+| 21 | Phase 7 | [Plugin Schema & Manifest Validator](tasks/21-plugin-schema-and-manifest.md) | `phase-7` | `done` | `feat(shared): add plugin schema, safe renderers, and manifest validator` | TDD: plugin schema, 8 safe renderers, `deck.json`/`nookdeck.json` parser |
+| 22 | Phase 7 | [Plugin Store, No-Code Runtime & APIs](tasks/22-plugin-store-and-nocode-runtime.md) | `phase-7` | `done` | `feat(agent): add plugin store, permissions, no-code runtime, and APIs` | TDD: local/GitHub install, host allowlist, `/api/plugins*` |
+| 23 | Phase 7 | [Isolated Code-Plugin Host (RPC)](tasks/23-plugin-code-host-rpc.md) | `phase-7` | `done` | `feat(agent): add isolated plugin host with permission-checked NDJSON RPC` | TDD: child process NDJSON RPC, scoped storage, logs, `plugin-card-action` |
+| 24 | Phase 7 | [Phone Plugin Renderers & Manage Tab](tasks/24-plugin-ui-renderers-and-manage-tab.md) | `phase-7` | `done` | `feat(ui): add safe plugin renderers and management plugins tab` | 8 renderers in `apps/deck`, Plugins tab in `apps/manage` + E2E smoke test |
 | 25 | Phase 8 | [Windows System Tray App (`Deck.exe`)](tasks/25-windows-tray-app-and-shortcut.md) | `phase-8` | `pending` | — | Windowless `csc.exe` tray app, Job Object cleanup, Start Menu shortcut |
 
 ---
@@ -67,5 +67,6 @@ _None._ (The earlier CoreAudio blocker was resolved: `IMMDevice.Activate` must b
 - **2026-11-28 (Phase 5 complete)**: tasks 15–17 committed and pushed to `origin/phase-5`. Verification: `npm run typecheck` 0 errors, `npm test` 15 files / 156 tests, `npm run build` clean for both frontends. End-to-end browser smoke on `:7429`: `/manage/` served the built React UI with `/manage/assets/*` resolving 200; a phone tab auto-paired via `?pin=821676`; selecting the `lock` tile and renaming it to `Lock PC v2`, applying the Cyberpunk theme, then clicking **Save** updated the phone tab immediately over WS (`Lock PC v2`, `--accent: #f3e600`, `--background: #0d0221`, 9 tiles). Agent shut down cleanly.
 - **2026-11-28 (Phase 6 complete)**: task 18 implemented and pushed to `origin/phase-6`. `npm run typecheck` 0 errors, `npm test` 16 files / 164 tests, `npm run build` clean. Live `node apps/agent/src/index.ts doctor`: PASS session 1 (interactive), WARN no Private inbound Allow rule for TCP 7420 (exact `netsh ... remoteip=localsubnet profile=Private` fix printed), WARN Wi-Fi profile `BIMBOP_PRO_5G` is Public (exact `Set-NetConnectionProfile` fix printed), PASS helpers + cached DLL, PASS both built frontends; doctor issued no blocking problems and mutated nothing. `scripts/install-autostart.ps1` / `uninstall-autostart.ps1` parse cleanly and use `New-ScheduledTaskPrincipal -LogonType InteractiveToken` with no `New-Service`/`sc.exe`. Optional tasks 19–20 untouched.
 - **2026-11-28 (final)**: Phase 6 approved; `phase-6` merged into `main` with `--no-ff`. All 18 core tasks across 6 phases are merged on `main`. Optional tasks 19 (LAN HTTPS) and 20 (MCP layout server) remain deferred in `tasks/optional/`.
+- **2026-11-28 (Phase 7 complete)**: tasks 21–24 committed and pushed to `origin/phase-7`. `npm run typecheck` 0 errors, `npm test` 20 files / 200 tests, `npm run build` clean. Zero `dangerouslySetInnerHTML` in `apps/deck`/`apps/manage`. End-to-end smoke on `:7429`: installed a local code-plugin fixture through the Plugins tab (installed with `granted: null`), checked notify permission and granted it, dragged its widget onto the Shortcuts grid, clicked Save; the phone tab immediately rendered `Plugin live` with a `Press me` card button, and clicking it dispatched `plugin-card-action` over WS, which produced the toast `Card pressed / ping:{"from":"card"}`. Agent + plugin child shut down cleanly with zero lingering processes. Note: pre-existing `RUST_PLAN.md` and `tasks/rust/*.md` planning docs were present in the working tree and got included in the task-23 commit; they were not authored or modified as part of Phase 7 work. Awaiting approval to merge `phase-7` into `main`.
 - **2026-11-28 (Phase 7 planned)**: Added Nookdeck-compatible Plugin System specs (`tasks/21`–`24`) for `phase-7`. Ready to create `phase-7` from `main` and execute `tasks/21-plugin-schema-and-manifest.md`.
 - **2026-11-28 (Phase 8 planned)**: Added native Windows System Tray app spec (`tasks/25-windows-tray-app-and-shortcut.md`) for `phase-8` (`Deck.exe` compiled via built-in `csc.exe` + Start Menu shortcut).

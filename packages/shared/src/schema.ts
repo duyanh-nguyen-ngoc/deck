@@ -21,6 +21,7 @@ export const WIDGET_KINDS = [
   'weather',
   'value',
   'notifications',
+  'plugin',
 ] as const
 export type WidgetKind = (typeof WIDGET_KINDS)[number]
 
@@ -35,6 +36,7 @@ export const ACTION_TYPES = [
   'lock',
   'screenshot',
   'macro',
+  'plugin',
 ] as const
 export type ActionType = (typeof ACTION_TYPES)[number]
 
@@ -62,6 +64,33 @@ export type ChartStyle = (typeof CHART_STYLES)[number]
 export const NOTIFICATION_LEVELS = ['info', 'warn', 'error'] as const
 export type NotificationLevel = (typeof NOTIFICATION_LEVELS)[number]
 
+/** The only renderers a plugin is allowed to emit to a phone. */
+export const PLUGIN_RENDERERS = [
+  'stat',
+  'gauge',
+  'text',
+  'list',
+  'chart',
+  'image',
+  'status',
+  'card',
+] as const
+export type PluginRenderer = (typeof PLUGIN_RENDERERS)[number]
+
+export const PLUGIN_ID_RE = /^[a-z0-9][a-z0-9_-]{0,31}(\.[a-z0-9][a-z0-9_-]{0,47}){1,4}$/
+
+export type PluginSettingsValue = string | number | boolean
+export type PluginRef = {
+  id: string
+  widget: string
+  settings?: Record<string, PluginSettingsValue>
+  view?: { style?: string }
+}
+
+export type PluginPayload =
+  | { render: PluginRenderer; data: unknown }
+  | { error: string }
+
 /** Maximum nesting depth accepted for macro actions. */
 export const MAX_ACTION_DEPTH = 4
 
@@ -80,6 +109,12 @@ export type Action =
   | { type: 'lock' }
   | { type: 'screenshot'; mode?: ScreenshotMode }
   | { type: 'macro'; steps: MacroStep[] }
+  | {
+      type: 'plugin'
+      plugin: string
+      action: string
+      settings?: Record<string, PluginSettingsValue>
+    }
 
 export type MacroStep = {
   action: Action
@@ -145,6 +180,7 @@ export type WidgetItem = {
   weather?: WeatherOptions
   pushKey?: string
   label?: string
+  plugin?: PluginRef
 }
 
 export type Item = ButtonItem | WidgetItem
@@ -262,6 +298,7 @@ export type ServerMessage =
   | { type: 'pushed'; values: Record<string, PushValue | null> }
   | { type: 'notify'; notification: Notification }
   | { type: 'processes'; processes: ProcessInfo[] }
+  | { type: 'plugin'; items: Record<string, PluginPayload> }
   | { type: 'reload' }
   | { type: 'pong' }
 
@@ -280,6 +317,13 @@ export type ClientMessage =
       value?: number
     }
   | { type: 'processes'; sort?: 'cpu' | 'memory' }
+  | {
+      type: 'plugin-card-action'
+      pageId: string
+      itemId: string
+      action: string
+      args?: Record<string, PluginSettingsValue>
+    }
   | { type: 'ping' }
 
 // ---------------------------------------------------------------------------
@@ -292,6 +336,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0
+}
+
+function isSettingsMap(value: unknown): value is Record<string, PluginSettingsValue> {
+  return (
+    isRecord(value) &&
+    Object.values(value).every(
+      (entry) => typeof entry === 'string' || typeof entry === 'number' || typeof entry === 'boolean',
+    )
+  )
 }
 
 function hasOnlyKeys(value: Record<string, unknown>, allowed: readonly string[]): boolean {
@@ -344,6 +397,13 @@ export function isAction(value: unknown, depth = 0): value is Action {
         Array.isArray(value.steps) &&
         value.steps.every((step) => isMacroStep(step, depth + 1))
       )
+    case 'plugin':
+      return (
+        hasOnlyKeys(value, ['type', 'plugin', 'action', 'settings']) &&
+        isNonEmptyString(value.plugin) &&
+        isNonEmptyString(value.action) &&
+        (value.settings === undefined || isSettingsMap(value.settings))
+      )
     default:
       return false
   }
@@ -378,6 +438,14 @@ export function isClientMessage(value: unknown): value is ClientMessage {
       return (
         hasOnlyKeys(value, ['type', 'sort']) &&
         (value.sort === undefined || value.sort === 'cpu' || value.sort === 'memory')
+      )
+    case 'plugin-card-action':
+      return (
+        hasOnlyKeys(value, ['type', 'pageId', 'itemId', 'action', 'args']) &&
+        isNonEmptyString(value.pageId) &&
+        isNonEmptyString(value.itemId) &&
+        isNonEmptyString(value.action) &&
+        (value.args === undefined || isSettingsMap(value.args))
       )
     case 'ping':
       return hasOnlyKeys(value, ['type'])

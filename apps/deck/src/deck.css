@@ -582,3 +582,146 @@ body {
   color: var(--muted);
   justify-content: center;
 }
+
+/* ---------- Plugin renderers ---------- */
+
+.plugin-widget {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+  font-size: clamp(10px, 2.6vw, 14px);
+}
+
+.plugin-widget--loading,
+.plugin-widget--error {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.plugin-widget--error {
+  color: #ff9b8a;
+}
+
+.plugin-caption {
+  font-size: clamp(9px, 2.2vw, 11px);
+  color: var(--muted);
+}
+
+.plugin-stat__value {
+  font-size: clamp(18px, 5vw, 28px);
+  font-variant-numeric: tabular-nums;
+}
+
+.plugin-gauge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.plugin-gauge svg {
+  width: min(90%, 90px);
+  height: min(90%, 90px);
+}
+
+.plugin-gauge__text {
+  position: absolute;
+  top: 42%;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.plugin-text,
+.plugin-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.plugin-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: clamp(9px, 2.2vw, 12px);
+}
+
+.plugin-list {
+  width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+}
+
+.plugin-list__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 2px 0;
+}
+
+.plugin-chart {
+  width: 100%;
+}
+
+.plugin-chart svg {
+  width: 100%;
+  height: 42px;
+}
+
+.plugin-image {
+  width: 100%;
+  height: 100%;
+  object-position: center;
+}
+
+.plugin-ring {
+  width: 60px;
+  height: 60px;
+}
+
+.plugin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  justify-content: center;
+}
+
+.plugin-card-row {
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  justify-content: space-around;
+}
+
+.plugin-card-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.plugin-card-button {
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.plugin-card-text {
+  font-size: 11px;
+}
+
+.tone--warn { color: #f0a35e; }
+.tone--error { color: #ff6b6b; }
+.tone--good { color: #48d597; }

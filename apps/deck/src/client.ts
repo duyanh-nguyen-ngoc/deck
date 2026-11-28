@@ -9,6 +9,7 @@ import type {
   Layout,
   MediaState,
   Notification,
+  PluginPayload,
   ProcessInfo,
   PushValue,
   SystemStats,
@@ -33,6 +34,7 @@ export type DeckState = {
   pushed: Record<string, PushValue | null>
   notifications: Notification[]
   processes: ProcessInfo[]
+  pluginItems: Record<string, PluginPayload>
 }
 
 export type ControlCommand = 'playpause' | 'next' | 'previous' | 'volume'
@@ -52,6 +54,7 @@ export function createDeckState(): DeckState {
     pushed: {},
     notifications: [],
     processes: [],
+    pluginItems: {},
   }
 }
 
@@ -139,6 +142,11 @@ export function reduceServerMessage(state: DeckState, message: unknown): DeckSta
         ? { ...state, processes: message.processes as ProcessInfo[] }
         : state
 
+    case 'plugin':
+      return isObject(message.items)
+        ? { ...state, pluginItems: message.items as Record<string, PluginPayload> }
+        : state
+
     case 'reload': {
       const location = (globalThis as unknown as { location?: { reload(): void } }).location
       location?.reload()
@@ -173,6 +181,12 @@ export type DeckClient = {
   sendAction(pageId: string, itemId: string): void
   sendControl(pageId: string, itemId: string, control: ControlCommand, value?: number): void
   requestProcesses(sort?: 'cpu' | 'memory'): void
+  sendPluginCardAction(
+    pageId: string,
+    itemId: string,
+    action: string,
+    args?: Record<string, string | number | boolean>,
+  ): void
 }
 
 export function createDeckClient(url?: string): DeckClient {
@@ -316,6 +330,10 @@ export function createDeckClient(url?: string): DeckClient {
 
     requestProcesses(sort = 'cpu') {
       send({ type: 'processes', sort })
+    },
+
+    sendPluginCardAction(pageId, itemId, action, args) {
+      send({ type: 'plugin-card-action', pageId, itemId, action, args })
     },
   }
 }

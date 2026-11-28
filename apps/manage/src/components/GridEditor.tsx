@@ -1,8 +1,10 @@
 ﻿import type { DragEvent, JSX } from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { findFirstFit, fitsInGrid, rectsOverlap, reflowPage } from '@deck/shared'
 import type { Item, Layout, Page, WidgetKind } from '@deck/shared'
+import { api } from '../api.ts'
+import type { PluginSummary } from '../api.ts'
 import { DeviceFrame } from './DeviceFrame.tsx'
 import type { Orientation } from './DeviceFrame.tsx'
 
@@ -16,6 +18,7 @@ export type GridEditorProps = {
 type DragSource =
   | { source: 'item'; id: string }
   | { source: 'palette'; kind: 'button' | WidgetKind }
+  | { source: 'plugin-widget'; pluginId: string; widget: string; name: string }
 
 const PALETTE: Array<{ label: string; kind: 'button' | WidgetKind }> = [
   { label: 'Button', kind: 'button' },
@@ -43,6 +46,23 @@ export function GridEditor({ layout, onChange, selectedItemId, onSelect }: GridE
   const [orientation, setOrientation] = useState<Orientation>('portrait')
   const [message, setMessage] = useState('')
   const [drag, setDrag] = useState<DragSource | null>(null)
+  const [pluginWidgets, setPluginWidgets] = useState<Array<{ pluginId: string; widget: string; name: string }>>([])
+
+  useEffect(() => {
+    void api.getPlugins().then((list) => {
+      setPluginWidgets(
+        list
+          .filter((plugin) => plugin.enabled && plugin.granted !== null)
+          .flatMap((plugin) =>
+            (plugin.manifest?.widgets ?? []).map((widget) => ({
+              pluginId: plugin.id,
+              widget: widget.id,
+              name: `${plugin.name}: ${widget.name}`,
+            })),
+          ),
+      )
+    }).catch(() => undefined)
+  }, [])
 
   const page = layout.pages[Math.min(pageIndex, layout.pages.length - 1)] as Page
   const selected = page.items.find((item) => item.id === selectedItemId) ?? null
@@ -78,9 +98,37 @@ export function GridEditor({ layout, onChange, selectedItemId, onSelect }: GridE
         return { ...current, items }
       }
 
-      const index = items.findIndex((item) => item.id === source.id)
+      if (source.source === 'plugin-widget') {
+        const id = `plugin-${source.pluginId}-${source.widget}-${Date.now().toString(36)}`
+        const item: Item = {
+          id,
+          kind: 'widget',
+          widget: 'plugin',
+          label: source.name,
+          x: targetX,
+          y: targetY,
+          w: 2,
+          h: 1,
+          plugin: { id: source.pluginId, widget: source.widget },
+        }
+        const otherRects = items.map(({ x, y, w, h }) => ({ x, y, w, h }))
+        if (!fitsInGrid(item, current.cols, current.rows) || otherRects.some((rect) => rectsOverlap(rect, item))) {
+          const fit = findFirstFit(otherRects, item.w, item.h, current.cols, current.rows)
+          if (fit === null) {
+            setMessage('No free slot on this page.')
+            return current
+          }
+          item.x = fit.x
+          item.y = fit.y
+        }
+        items.push(item)
+        onSelect?.(item.id)
+        return { ...current, items }
+      }
+
+      const index = items.findIndex((item) => 'id' in source && item.id === source.id)
       const moving = items[index]
-      if (moving === undefined) return current
+      if (moving === undefined || source.source !== 'item') return current
 
       const candidate = { ...moving, x: targetX, y: targetY }
       const others = items.filter((item) => item.id !== source.id)
@@ -275,6 +323,29 @@ export function GridEditor({ layout, onChange, selectedItemId, onSelect }: GridE
             </button>
           ))}
         </div>
+        {pluginWidgets.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-3">
+            {pluginWidgets.map((entry) => (
+              <button
+                key={`${entry.pluginId}:${entry.widget}`}
+                draggable
+                onDragStart={(event) => {
+                  const source: DragSource = {
+                    source: 'plugin-widget',
+                    pluginId: entry.pluginId,
+                    widget: entry.widget,
+                    name: entry.name,
+                  }
+                  setDrag(source)
+                  event.dataTransfer.setData('text/plain', JSON.stringify(source))
+                }}
+                className="px-3 py-1.5 rounded-lg bg-blue-500/20 text-blue-300 text-xs"
+              >
+                {entry.name}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="card">
