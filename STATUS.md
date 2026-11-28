@@ -1,8 +1,8 @@
 # STATUS.md — Project Progress & Handoff Ledger
 
-- **Current Phase**: Phase 6 — Windows Ergonomics (Complete — awaiting review checkpoint)
-- **Active Branch**: `phase-6`
-- **Next Task**: Phase 6 review checkpoint — final summary presented; wait for approval to merge `phase-6` → `main` (optional tasks remain untouched).
+- **Current Phase**: Complete — all 6 core phases merged into `main`
+- **Active Branch**: `main`
+- **Next Task**: None. Optional tasks 19–20 remain `deferred` (`tasks/optional/`).
 
 ---
 
@@ -59,6 +59,6 @@ _None._ (The earlier CoreAudio blocker was resolved: `IMMDevice.Activate` must b
 - **2026-11-28 (Phase 4 complete)**: tasks 12–14 committed and pushed to `origin/phase-4`. Verification: `npm run typecheck` 0 errors, `npm test` 15 files / 156 tests, `npm run build` clean with legacy bundles. Live browser smoke at `:7429`: `/` served the built Deck UI, `?pin=` auto-paired and stripped the query string, 9 tiles rendered with a live Now Playing track, memory changed 72%→68% across two 2s telemetry ticks, and a simulated 320×568 viewport had zero horizontal/vertical overflow (`deckScrollW == clientW == 320`, `deckScrollH == clientH == 568`, max tile bottom 556). `/api/pair` now returns only the device summary (cookie-only auth on the phone).
 - **2026-11-28 (Phase 4 approved)**: merged `phase-4` into `main` with `--no-ff`, pushed `main`, created/pushed `phase-5`.
 - **2026-11-28 (Phase 5 approved)**: merged `phase-5` into `main` with `--no-ff`, pushed `main`, created/pushed `phase-6`.
-- **2026-11-28 (Phase 5 approved)**: merged `phase-5` into `main` with `--no-ff`, pushed `main`, created/pushed `phase-6`.
 - **2026-11-28 (Phase 5 complete)**: tasks 15–17 committed and pushed to `origin/phase-5`. Verification: `npm run typecheck` 0 errors, `npm test` 15 files / 156 tests, `npm run build` clean for both frontends. End-to-end browser smoke on `:7429`: `/manage/` served the built React UI with `/manage/assets/*` resolving 200; a phone tab auto-paired via `?pin=821676`; selecting the `lock` tile and renaming it to `Lock PC v2`, applying the Cyberpunk theme, then clicking **Save** updated the phone tab immediately over WS (`Lock PC v2`, `--accent: #f3e600`, `--background: #0d0221`, 9 tiles). Agent shut down cleanly.
-- **2026-11-28 (Phase 6 complete)**: task 18 implemented and pushed to `origin/phase-6`. `npm run typecheck` 0 errors, `npm test` 16 files / 164 tests, `npm run build` clean. Live `node apps/agent/src/index.ts doctor`: PASS session 1 (interactive), WARN no Private inbound Allow rule for TCP 7420 (exact `netsh ... remoteip=localsubnet profile=Private` fix printed), WARN Wi-Fi profile `BIMBOP_PRO_5G` is Public (exact `Set-NetConnectionProfile` fix printed), PASS helpers + cached DLL, PASS both built frontends; doctor issued no blocking problems and mutated nothing. `scripts/install-autostart.ps1` / `uninstall-autostart.ps1` parse cleanly and use `New-ScheduledTaskPrincipal -LogonType InteractiveToken` with no `New-Service`/`sc.exe`. Optional tasks 19–20 untouched. Awaiting approval to merge `phase-6` into `main`.
+- **2026-11-28 (Phase 6 complete)**: task 18 implemented and pushed to `origin/phase-6`. `npm run typecheck` 0 errors, `npm test` 16 files / 164 tests, `npm run build` clean. Live `node apps/agent/src/index.ts doctor`: PASS session 1 (interactive), WARN no Private inbound Allow rule for TCP 7420 (exact `netsh ... remoteip=localsubnet profile=Private` fix printed), WARN Wi-Fi profile `BIMBOP_PRO_5G` is Public (exact `Set-NetConnectionProfile` fix printed), PASS helpers + cached DLL, PASS both built frontends; doctor issued no blocking problems and mutated nothing. `scripts/install-autostart.ps1` / `uninstall-autostart.ps1` parse cleanly and use `New-ScheduledTaskPrincipal -LogonType InteractiveToken` with no `New-Service`/`sc.exe`. Optional tasks 19–20 untouched.
+- **2026-11-28 (final)**: Phase 6 approved; `phase-6` merged into `main` with `--no-ff`. All 18 core tasks across 6 phases are merged on `main`. Optional tasks 19 (LAN HTTPS) and 20 (MCP layout server) remain deferred in `tasks/optional/`.
