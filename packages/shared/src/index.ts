@@ -3,6 +3,9 @@
  * phone deck, and the desktop management UI.
  */
 
+export * from './schema.ts'
+export * from './ws-frames.ts'
+
 /** Human readable product name. */
 export const APP_NAME = 'Deck'
 

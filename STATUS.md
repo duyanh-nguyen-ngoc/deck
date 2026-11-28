@@ -2,7 +2,7 @@
 
 - **Current Phase**: Phase 1 — Monorepo Scaffold & Shared Core (Not Started)
 - **Active Branch**: `main`
-- **Next Task**: [`tasks/02-shared-schema-and-frames.md`](tasks/02-shared-schema-and-frames.md)
+- **Next Task**: [`tasks/03-shared-grid-and-default-layout.md`](tasks/03-shared-grid-and-default-layout.md)
 
 ---
 
@@ -11,7 +11,7 @@
 | ID | Phase | Task | Branch | Status | Commit | Notes |
 |---|---|---|---|---|---|---|
 | 01 | Phase 1 | [Monorepo Scaffold & Tooling](tasks/01-monorepo-scaffold.md) | `phase-1` | `done` | `chore(repo): scaffold npm workspaces with TypeScript 7 and Vitest` | npm workspaces, tsconfig, Vitest, MIT notices |
-| 02 | Phase 1 | [Shared Schema & WS Chunked Framing](tasks/02-shared-schema-and-frames.md) | `phase-1` | `pending` | — | TDD: types, `itemId`-only action refs, 256 KB chunker |
+| 02 | Phase 1 | [Shared Schema & WS Chunked Framing](tasks/02-shared-schema-and-frames.md) | `phase-1` | `done` | `feat(shared): add schema types, client guards, and 256 KB ws framing` | TDD: types, `itemId`-only action refs, 256 KB chunker |
 | 03 | Phase 1 | [Shared Grid Math & Default Layout](tasks/03-shared-grid-and-default-layout.md) | `phase-1` | `pending` | — | TDD: bounds, overlap, auto-place, reflow, Phase 1 review |
 | 04 | Phase 2 | [Config Store & Undo History](tasks/04-config-store-and-undo.md) | `phase-2` | `pending` | — | TDD: `~/.deck/` atomic JSON, 20-snapshot undo |
 | 05 | Phase 2 | [Security Guards & PIN Rate Limiter](tasks/05-security-guards-and-ratelimit.md) | `phase-2` | `pending` | — | TDD: localhost CSRF/Host/Origin, WS Origin, 5/min 429 |
