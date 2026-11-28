@@ -19,8 +19,8 @@
 | 07 | Phase 2 | [HTTP/WS Server, Webhooks & CLI](tasks/07-http-ws-server-and-webhooks.md) | `phase-2` | `done` | `feat(agent): add HTTP/WS server, webhooks, and CLI` | TDD + Phase 2 live smoke test |
 | 08 | Phase 3 | [Platform Interface, Keys & Action Runner](tasks/08-platform-interface-and-action-runner.md) | `phase-3` | `done` | `feat(agent): add platform interface, Win32 keys, and action runner` | TDD: `Platform`, Win32 VK map, macro runner |
 | 09 | Phase 3 | [Win32 `native.cs` & Input/Audio Helper](tasks/09-win32-native-cs-and-input-helper.md) | `phase-3` | `done` | `feat(win32): add native input P-Invoke, CoreAudio, and NDJSON worker` | Cached DLL, UTF-8 NDJSON, `SendInput`, Lock, CoreAudio |
-| 10 | Phase 3 | [Win32 Media Helper (GSMTC, Apps, Net)](tasks/10-win32-media-helper-gsmtc-apps-net.md) | `phase-3` | `pending` | — | `RunspacePool`, GSMTC `AsTask`, `.lnk` icons, procs, net |
-| 11 | Phase 3 | [Stats, GPU & Weather Services](tasks/11-stats-gpu-and-weather-services.md) | `phase-3` | `pending` | — | TDD + Phase 3 live Windows smoke test |
+| 10 | Phase 3 | [Win32 Media Helper (GSMTC, Apps, Net)](tasks/10-win32-media-helper-gsmtc-apps-net.md) | `phase-3` | `done` | `feat(win32): add media helper and Windows platform adapter` | `RunspacePool`, GSMTC `AsTask`, `.lnk` icons, procs, net |
+| 11 | Phase 3 | [Stats, GPU & Weather Services](tasks/11-stats-gpu-and-weather-services.md) | `phase-3` | `in_progress` | — | TDD + Phase 3 live Windows smoke test |
 | 12 | Phase 4 | [Deck App Shell, Legacy Vite & WS Client](tasks/12-deck-vite-legacy-and-ws-client.md) | `phase-4` | `pending` | — | TDD for client chunk assembly, Safari 12+ build |
 | 13 | Phase 4 | [Deck Pairing, Grid, Tiles & NoSleep](tasks/13-deck-pairing-grid-tiles-and-nosleep.md) | `phase-4` | `pending` | — | PIN screen, `?pin=`, 4 tile styles, silent video keep-awake |
 | 14 | Phase 4 | [Deck Widgets & Process Sheet](tasks/14-deck-widgets-and-process-sheet.md) | `phase-4` | `pending` | — | Clock, Metric, NowPlaying, Weather, Value + 320×568 smoke test |
