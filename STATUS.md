@@ -1,8 +1,8 @@
 # STATUS.md — Project Progress & Handoff Ledger
 
-- **Current Phase**: Phase 5 — Desktop Management UI (Complete — awaiting review checkpoint)
-- **Active Branch**: `phase-5`
-- **Next Task**: Phase 5 review checkpoint — results presented; wait for approval to merge `phase-5` → `main`, push `main`, and start Phase 6.
+- **Current Phase**: Phase 6 — Windows Ergonomics (Complete — awaiting review checkpoint)
+- **Active Branch**: `phase-6`
+- **Next Task**: Phase 6 review checkpoint — final summary presented; wait for approval to merge `phase-6` → `main` (optional tasks remain untouched).
 
 ---
 
@@ -27,7 +27,7 @@
 | 15 | Phase 5 | [Manage Shell, API Client & Pairing/Webhooks](tasks/15-manage-shell-api-and-pairing-devices.md) | `phase-5` | `done` | `feat(manage): scaffold React 19 shell, authenticated API, pairing and webhooks` | React 19 + Tailwind v4, `x-deck: 1`, QR/PIN, devices, webhooks |
 | 16 | Phase 5 | [Manage Grid Editor & Device Frame](tasks/16-manage-grid-editor-and-device-frame.md) | `phase-5` | `done` | `feat(manage): add grid editor, device frames, and live layout preview` | Drag/resize, phone frames, page CRUD, Undo, Save → WS |
 | 17 | Phase 5 | [Manage Tile Inspector & Theme Editor](tasks/17-manage-tile-inspector-and-theme-editor.md) | `phase-5` | `done` | `feat(manage): add tile inspector, hotkey recorder, app picker, and theme presets` | Hotkey recorder, app picker, presets + Phase 5 E2E smoke test |
-| 18 | Phase 6 | [CLI Doctor & Task Scheduler Autostart](tasks/18-cli-doctor-and-autostart.md) | `phase-6` | `pending` | — | Firewall/network/helper checks + interactive logon task |
+| 18 | Phase 6 | [CLI Doctor & Task Scheduler Autostart](tasks/18-cli-doctor-and-autostart.md) | `phase-6` | `done` | `feat(agent): add read-only doctor command and interactive autostart scripts` | Firewall/network/helper checks + interactive logon task |
 
 ---
 
@@ -58,4 +58,7 @@ _None._ (The earlier CoreAudio blocker was resolved: `IMMDevice.Activate` must b
 - **2026-11-28 (Phase 3 approved)**: fix `59e6272` pushed, `phase-3` merged into `main` with `--no-ff`, `main` pushed, `phase-4` created and pushed.
 - **2026-11-28 (Phase 4 complete)**: tasks 12–14 committed and pushed to `origin/phase-4`. Verification: `npm run typecheck` 0 errors, `npm test` 15 files / 156 tests, `npm run build` clean with legacy bundles. Live browser smoke at `:7429`: `/` served the built Deck UI, `?pin=` auto-paired and stripped the query string, 9 tiles rendered with a live Now Playing track, memory changed 72%→68% across two 2s telemetry ticks, and a simulated 320×568 viewport had zero horizontal/vertical overflow (`deckScrollW == clientW == 320`, `deckScrollH == clientH == 568`, max tile bottom 556). `/api/pair` now returns only the device summary (cookie-only auth on the phone).
 - **2026-11-28 (Phase 4 approved)**: merged `phase-4` into `main` with `--no-ff`, pushed `main`, created/pushed `phase-5`.
-- **2026-11-28 (Phase 5 complete)**: tasks 15–17 committed and pushed to `origin/phase-5`. Verification: `npm run typecheck` 0 errors, `npm test` 15 files / 156 tests, `npm run build` clean for both frontends. End-to-end browser smoke on `:7429`: `/manage/` served the built React UI with `/manage/assets/*` resolving 200; a phone tab auto-paired via `?pin=821676`; selecting the `lock` tile and renaming it to `Lock PC v2`, applying the Cyberpunk theme, then clicking **Save** updated the phone tab immediately over WS (`Lock PC v2`, `--accent: #f3e600`, `--background: #0d0221`, 9 tiles). Agent shut down cleanly. Awaiting approval to merge `phase-5` into `main`, push `main`, and start Phase 6.
+- **2026-11-28 (Phase 5 approved)**: merged `phase-5` into `main` with `--no-ff`, pushed `main`, created/pushed `phase-6`.
+- **2026-11-28 (Phase 5 approved)**: merged `phase-5` into `main` with `--no-ff`, pushed `main`, created/pushed `phase-6`.
+- **2026-11-28 (Phase 5 complete)**: tasks 15–17 committed and pushed to `origin/phase-5`. Verification: `npm run typecheck` 0 errors, `npm test` 15 files / 156 tests, `npm run build` clean for both frontends. End-to-end browser smoke on `:7429`: `/manage/` served the built React UI with `/manage/assets/*` resolving 200; a phone tab auto-paired via `?pin=821676`; selecting the `lock` tile and renaming it to `Lock PC v2`, applying the Cyberpunk theme, then clicking **Save** updated the phone tab immediately over WS (`Lock PC v2`, `--accent: #f3e600`, `--background: #0d0221`, 9 tiles). Agent shut down cleanly.
+- **2026-11-28 (Phase 6 complete)**: task 18 implemented and pushed to `origin/phase-6`. `npm run typecheck` 0 errors, `npm test` 16 files / 164 tests, `npm run build` clean. Live `node apps/agent/src/index.ts doctor`: PASS session 1 (interactive), WARN no Private inbound Allow rule for TCP 7420 (exact `netsh ... remoteip=localsubnet profile=Private` fix printed), WARN Wi-Fi profile `BIMBOP_PRO_5G` is Public (exact `Set-NetConnectionProfile` fix printed), PASS helpers + cached DLL, PASS both built frontends; doctor issued no blocking problems and mutated nothing. `scripts/install-autostart.ps1` / `uninstall-autostart.ps1` parse cleanly and use `New-ScheduledTaskPrincipal -LogonType InteractiveToken` with no `New-Service`/`sc.exe`. Optional tasks 19–20 untouched. Awaiting approval to merge `phase-6` into `main`.
