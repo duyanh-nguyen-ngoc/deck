@@ -133,17 +133,19 @@ export class PairingService {
     return device ?? null
   }
 
+  summary(device: Device): DeviceSummary {
+    const summary: DeviceSummary = {
+      id: device.id,
+      name: device.name,
+      createdAt: device.createdAt,
+      expiresAt: device.expiresAt,
+    }
+    if (device.lastSeenAt !== undefined) summary.lastSeenAt = device.lastSeenAt
+    return summary
+  }
+
   async listDevices(): Promise<DeviceSummary[]> {
-    return (await this.readDevices()).map((device) => {
-      const summary: DeviceSummary = {
-        id: device.id,
-        name: device.name,
-        createdAt: device.createdAt,
-        expiresAt: device.expiresAt,
-      }
-      if (device.lastSeenAt !== undefined) summary.lastSeenAt = device.lastSeenAt
-      return summary
-    })
+    return (await this.readDevices()).map((device) => this.summary(device))
   }
 
   async revokeDevice(id: string): Promise<boolean> {
