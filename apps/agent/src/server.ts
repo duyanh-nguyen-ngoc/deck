@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Deck local agent: one `node:http` server for the phone deck, localhost-only
  * management APIs, token-authenticated LAN webhooks, and a WebSocket
  * broadcaster.
@@ -37,6 +37,8 @@ import { createNullPlatform } from './platform/index.ts'
 import type { Platform } from './platform/types.ts'
 import { PairingService } from './pairing.ts'
 import { PinRateLimiter } from './ratelimit.ts'
+import { PluginRuntime } from './plugins/runtime.ts'
+import { PluginStore } from './plugins/store.ts'
 import { StatsService } from './stats.ts'
 import { WeatherService } from './weather.ts'
 import { WebhookStore } from './webhooks.ts'
@@ -77,6 +79,7 @@ export type AgentServer = {
   pairing: PairingService
   limiter: PinRateLimiter
   webhooks: WebhookStore
+  pluginStore: PluginStore
   platform: Platform
   getLayout(): Promise<Layout>
   broadcast(message: ServerMessage): void
@@ -179,12 +182,15 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
   const webhooks = new WebhookStore(dataDir)
   const platform = options.platform ?? createNullPlatform()
   const actionRunner = ActionRunner(platform)
+  const pluginStore = new PluginStore(dataDir)
+  const pluginRuntime = PluginRuntime({ store: pluginStore, actionRunner })
   const weather = WeatherService()
   const wss = new WebSocketServer({ noServer: true })
 
   let currentLayout = await config.loadLayout()
   let cachedMedia: import('@deck/shared').MediaState | null = null
   const weatherByKey: Record<string, import('@deck/shared').WeatherData> = {}
+  let pluginItems: Record<string, import('@deck/shared').PluginPayload> = {}
   const backgroundTimers: NodeJS.Timeout[] = []
 
   const stats = StatsService({
@@ -219,6 +225,9 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
     if (Object.keys(weatherByKey).length > 0) {
       client.send(JSON.stringify({ type: 'weather', weather: weatherByKey } satisfies ServerMessage))
     }
+    if (Object.keys(pluginItems).length > 0) {
+      client.send(JSON.stringify({ type: 'plugin', items: pluginItems } satisfies ServerMessage))
+    }
     client.send(JSON.stringify({ type: 'pushed', values: webhooks.getPushedValues() } satisfies ServerMessage))
   }
 
@@ -231,6 +240,15 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
       }
     } catch (error) {
       log(`[deck] media read failed: ${(error as Error).message}`)
+    }
+  }
+
+  async function refreshPlugins(): Promise<void> {
+    try {
+      pluginItems = await pluginRuntime.refresh(currentLayout)
+      broadcast({ type: 'plugin', items: pluginItems })
+    } catch (error) {
+      log(`[deck] plugin refresh failed: ${(error as Error).message}`)
     }
   }
 
@@ -429,6 +447,7 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
 
         currentLayout = await config.saveLayout(body)
         for (const frame of layoutFrames(currentLayout, {})) broadcast(JSON.parse(frame) as ServerMessage)
+        void refreshPlugins()
         sendJson(response, 200, currentLayout)
         return
       }
@@ -441,6 +460,7 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
         }
         currentLayout = result.layout
         for (const frame of layoutFrames(currentLayout, {})) broadcast(JSON.parse(frame) as ServerMessage)
+        void refreshPlugins()
         sendJson(response, 200, result)
         return
       }
@@ -519,6 +539,62 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
           return
         }
         sendJson(response, 200, await weather.geocode(query))
+        return
+      }
+
+      if (pathname === '/api/plugins' && method === 'GET') {
+        sendJson(response, 200, await pluginStore.list())
+        return
+      }
+
+      if (pathname === '/api/plugins' && method === 'POST') {
+        const body = await readJson(request)
+        const source = typeof body.source === 'string' ? body.source.trim() : ''
+        if (source.length === 0) {
+          sendJson(response, 400, { error: 'Missing source' })
+          return
+        }
+
+        try {
+          const { existsSync } = await import('node:fs')
+          const isLocal = existsSync(source) || source.startsWith('local:')
+          const state = isLocal
+            ? await pluginStore.installFromLocal(source.startsWith('local:') ? source.slice(6) : source)
+            : await pluginStore.installFromGitHub(source, (url) => fetch(url))
+          sendJson(response, 201, state)
+          void refreshPlugins()
+        } catch (error) {
+          sendJson(response, 400, { error: (error as Error).message })
+        }
+        return
+      }
+
+      const pluginActionMatch = /^\/api\/plugins\/([^/]+)\/(grant|enabled|settings)$/.exec(pathname)
+      if (pluginActionMatch !== null) {
+        const id = decodeURIComponent(pluginActionMatch[1] ?? '')
+        const operation = pluginActionMatch[2]
+        const body = await readJson(request)
+
+        try {
+          const state =
+            operation === 'grant'
+              ? await pluginStore.grantPermissions(id, body.permissions)
+              : operation === 'enabled'
+                ? await pluginStore.setEnabled(id, body.enabled === true)
+                : await pluginStore.setSettings(id, body)
+          sendJson(response, 200, state)
+          void refreshPlugins()
+        } catch (error) {
+          sendJson(response, 400, { error: (error as Error).message })
+        }
+        return
+      }
+
+      const pluginMatch = /^\/api\/plugins\/([^/]+)$/.exec(pathname)
+      if (pluginMatch !== null && method === 'DELETE') {
+        const removed = await pluginStore.remove(decodeURIComponent(pluginMatch[1] ?? ''))
+        sendJson(response, removed ? 200 : 404, { removed })
+        void refreshPlugins()
         return
       }
 
@@ -607,7 +683,8 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
           if (resolved === null) return
           options.onAction?.(resolved)
           try {
-            await actionRunner.run(resolved.action)
+            if (resolved.action.type === 'plugin') await pluginRuntime.runAction(resolved.action)
+            else await actionRunner.run(resolved.action)
           } catch (error) {
             log(`[deck] action failed: ${(error as Error).message}`)
           }
@@ -670,8 +747,10 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
   log('[deck] stats sampler started (2s interval, 450 samples retained)')
   void refreshMedia()
   void refreshWeather()
+  void refreshPlugins()
   backgroundTimers.push(setInterval(() => void refreshMedia(), 2_000))
   backgroundTimers.push(setInterval(() => void refreshWeather(), 15 * 60_000))
+  backgroundTimers.push(setInterval(() => void refreshPlugins(), 5_000))
 
   async function close(): Promise<void> {
     if (closed) return
@@ -698,9 +777,11 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
     pairing,
     limiter,
     webhooks,
+    pluginStore,
     platform,
     getLayout,
     broadcast,
     close,
   }
 }
+

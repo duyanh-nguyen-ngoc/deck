@@ -126,7 +126,7 @@ function validateMain(value: unknown): string | null {
   return value
 }
 
-function validatePermissions(value: unknown): PluginPermissions {
+export function validatePermissions(value: unknown): PluginPermissions {
   if (value === undefined) return { network: [] }
   if (!isRecord(value)) throw new Error('permissions must be an object')
 
