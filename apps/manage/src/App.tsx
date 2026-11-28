@@ -1,12 +1,13 @@
 ﻿import type { JSX } from 'react'
 import { useEffect, useState } from 'react'
-import type { Layout } from '@deck/shared'
+import type { Item, Layout } from '@deck/shared'
 
 import { api } from './api.ts'
 import type { Hello } from './api.ts'
 import { GridEditor } from './components/GridEditor.tsx'
 import { PairingModal } from './components/PairingModal.tsx'
 import { ThemeEditor } from './components/ThemeEditor.tsx'
+import { TileInspector } from './components/TileInspector.tsx'
 import { WebhooksPanel } from './components/WebhooksPanel.tsx'
 
 type Tab = 'layout' | 'theme' | 'devices' | 'webhooks'
@@ -34,6 +35,17 @@ export function App(): JSX.Element {
   function changeLayout(next: Layout): void {
     setLayout(next)
     setDirty(true)
+  }
+
+  function changeItem(next: Item): void {
+    if (layout === null) return
+    changeLayout({
+      ...layout,
+      pages: layout.pages.map((page) => ({
+        ...page,
+        items: page.items.map((item) => (item.id === next.id ? next : item)),
+      })),
+    })
   }
 
   async function save(): Promise<void> {
@@ -89,7 +101,15 @@ export function App(): JSX.Element {
           {status.length > 0 && <p className="text-xs muted mb-4">{status}</p>}
           {layout === null && <p className="text-sm muted">Loading layoutâ€¦</p>}
           {layout !== null && tab === 'layout' && (
-            <GridEditor layout={layout} onChange={changeLayout} selectedItemId={selectedItemId} onSelect={setSelectedItemId} />
+            <div className="flex gap-4 items-start">
+              <div className="flex-1 min-w-0">
+                <GridEditor layout={layout} onChange={changeLayout} selectedItemId={selectedItemId} onSelect={setSelectedItemId} />
+              </div>
+              <TileInspector
+                item={layout.pages.flatMap((page) => page.items).find((item) => item.id === selectedItemId) ?? null}
+                onChange={changeItem}
+              />
+            </div>
           )}
           {layout !== null && tab === 'theme' && <ThemeEditor layout={layout} onChange={changeLayout} />}
           {tab === 'devices' && (
