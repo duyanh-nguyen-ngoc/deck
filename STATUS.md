@@ -2,7 +2,7 @@
 
 - **Current Phase**: Phase 2 — Local Agent Server, Security Guards & Pairing (Complete — awaiting review checkpoint)
 - **Active Branch**: `phase-2`
-- **Next Task**: Phase 2 review checkpoint — results presented; wait for approval to merge `phase-2` → `main`, push `main`, and start Phase 3.
+- **Next Task**: Task 09 blocked — pause for user. Tasks 10–11 not started.
 
 ---
 
@@ -18,7 +18,7 @@
 | 06 | Phase 2 | [Pairing Auth & LAN Discovery](tasks/06-pairing-and-lan-discovery.md) | `phase-2` | `done` | `feat(agent): add PIN pairing, hashed cookies, and LAN discovery` | TDD: 6-digit PIN, SHA-256 cookies, LAN IPv4 + QR |
 | 07 | Phase 2 | [HTTP/WS Server, Webhooks & CLI](tasks/07-http-ws-server-and-webhooks.md) | `phase-2` | `done` | `feat(agent): add HTTP/WS server, webhooks, and CLI` | TDD + Phase 2 live smoke test |
 | 08 | Phase 3 | [Platform Interface, Keys & Action Runner](tasks/08-platform-interface-and-action-runner.md) | `phase-3` | `done` | `feat(agent): add platform interface, Win32 keys, and action runner` | TDD: `Platform`, Win32 VK map, macro runner |
-| 09 | Phase 3 | [Win32 `native.cs` & Input/Audio Helper](tasks/09-win32-native-cs-and-input-helper.md) | `phase-3` | `pending` | — | Cached DLL, UTF-8 NDJSON, `SendInput`, Lock, CoreAudio |
+| 09 | Phase 3 | [Win32 `native.cs` & Input/Audio Helper](tasks/09-win32-native-cs-and-input-helper.md) | `phase-3` | `blocked` | — | Cached DLL + NDJSON worker done; CoreAudio COM activation blocked on this host |
 | 10 | Phase 3 | [Win32 Media Helper (GSMTC, Apps, Net)](tasks/10-win32-media-helper-gsmtc-apps-net.md) | `phase-3` | `pending` | — | `RunspacePool`, GSMTC `AsTask`, `.lnk` icons, procs, net |
 | 11 | Phase 3 | [Stats, GPU & Weather Services](tasks/11-stats-gpu-and-weather-services.md) | `phase-3` | `pending` | — | TDD + Phase 3 live Windows smoke test |
 | 12 | Phase 4 | [Deck App Shell, Legacy Vite & WS Client](tasks/12-deck-vite-legacy-and-ws-client.md) | `phase-4` | `pending` | — | TDD for client chunk assembly, Safari 12+ build |
@@ -42,7 +42,10 @@
 
 ## Blockers
 
-_None._
+- **Task 09 (CoreAudio volume)**: `native.cs` compiles and caches `native-<hash>.dll`, but obtaining `IAudioEndpointVolume` fails on this host. `GetDefaultAudioEndpoint(eRender, eMultimedia)` returns S_OK with a device, while `Marshal.QueryInterface(device, IID_IAudioEndpointVolume)` returns `E_NOINTERFACE` (0x80004002). Attempts through `IMMDevice.Activate` (CLSCTX 1 and 0, both `ComImport` and raw-vtable delegate) returned `hr=0` with a null interface pointer and mutated the IID's first DWORD to `1`; raw vtable probing crashed the helper process. The machine appears to have no usable render endpoint for CoreAudio. Current `volume.get` returns a clean error instead of crashing the worker.
+  - Exact error: `Exception calling "GetVolume" with "0" argument(s): "IAudioEndpointVolume unavailable (HRESULT -2147467262)"`
+  - Reproduce: `node -e "import('./apps/agent/src/platform/win32/worker.ts').then(async m => { const w = m.createInputWorker(); console.log(await w.call('volume.get')); await w.dispose(); })"`
+  - Verification still passing: `npm run typecheck`, `npm test` (133 passed), DLL cached in `%USERPROFILE%\.deck\cache\`.
 
 ---
 
@@ -52,3 +55,5 @@ _None._
 - **2026-11-28**: Phase 1 complete on `phase-1` (tasks 01–03, 3 atomic commits, 48 tests passing, typecheck + build clean). Toolchain resolved to TypeScript 7.0.2 / Vitest 5.1.2 / Node 26.13.1. Notable decisions: relative imports use `.ts` specifiers with `allowImportingTsExtensions` + `rewriteRelativeImportExtensions`; `@deck/shared` is aliased in `vitest.config.ts`; the agent ships as TypeScript source and its `build` script is a typecheck (a `tsc` emit pulled shared sources outside `rootDir`). Awaiting explicit user approval to merge into `main` and begin Phase 2. No live Windows smoke test is required for Phase 1.
 - **2026-11-28 (Phase 1 approved)**: merged `phase-1` into `main` with `--no-ff`, pushed `main`, created/pushed `phase-2`.
 - **2026-11-28**: Phase 2 complete on `phase-2` (tasks 04–07, 4 atomic commits each pushed to `origin/phase-2`, 111 tests passing, typecheck + build clean). Live smoke test on `:7429` passed: `/api/hello` 200 with PIN + LAN URL, `/api/layout` 200, `/manage/` 200 placeholder, `PUT /api/layout` without `x-deck` 403, startup banner + ASCII QR printed. Notes: `ws` and `qrcode-terminal` added to `@deck/agent`; all client action frames are resolved server-side from the saved layout; guards use the *bound* port so ephemeral-port tests work. Awaiting approval to merge `phase-2` into `main`, push `main`, and start Phase 3.
+- **2026-11-28 (Phase 2 approved)**: merged `phase-2` into `main` with `--no-ff`, pushed `main`, created/pushed `phase-3`.
+- **2026-11-28 (Phase 3 paused)**: task 08 committed and pushed (platform interface, Win32 key parser, bounded action runner; 125 tests passed at that point). Task 09 partially implemented: `native.cs` P/Invoke (SendInput Unicode, chord, LockWorkStation, idle) compiles and caches; UTF-8 no-BOM NDJSON worker with id correlation, timeouts, and respawn is unit-tested. CoreAudio volume interop is **blocked** — see `## Blockers`. Paused for user decision before tasks 10–11.
