@@ -1,8 +1,8 @@
 # STATUS.md — Project Progress & Handoff Ledger
 
-- **Current Phase**: Phase 2 — Local Agent Server, Security Guards & Pairing (Complete — awaiting review checkpoint)
-- **Active Branch**: `phase-2`
-- **Next Task**: Task 09 blocked — pause for user. Tasks 10–11 not started.
+- **Current Phase**: Phase 3 — Windows Platform Adapter, Actions & Telemetry (Complete — awaiting review checkpoint)
+- **Active Branch**: `phase-3`
+- **Next Task**: Phase 3 review checkpoint — results presented; wait for approval to merge `phase-3` → `main`, push `main`, and start Phase 4.
 
 ---
 
@@ -20,7 +20,7 @@
 | 08 | Phase 3 | [Platform Interface, Keys & Action Runner](tasks/08-platform-interface-and-action-runner.md) | `phase-3` | `done` | `feat(agent): add platform interface, Win32 keys, and action runner` | TDD: `Platform`, Win32 VK map, macro runner |
 | 09 | Phase 3 | [Win32 `native.cs` & Input/Audio Helper](tasks/09-win32-native-cs-and-input-helper.md) | `phase-3` | `done` | `feat(win32): add native input P-Invoke, CoreAudio, and NDJSON worker` | Cached DLL, UTF-8 NDJSON, `SendInput`, Lock, CoreAudio |
 | 10 | Phase 3 | [Win32 Media Helper (GSMTC, Apps, Net)](tasks/10-win32-media-helper-gsmtc-apps-net.md) | `phase-3` | `done` | `feat(win32): add media helper and Windows platform adapter` | `RunspacePool`, GSMTC `AsTask`, `.lnk` icons, procs, net |
-| 11 | Phase 3 | [Stats, GPU & Weather Services](tasks/11-stats-gpu-and-weather-services.md) | `phase-3` | `in_progress` | — | TDD + Phase 3 live Windows smoke test |
+| 11 | Phase 3 | [Stats, GPU & Weather Services](tasks/11-stats-gpu-and-weather-services.md) | `phase-3` | `done` | `feat(agent): add stats/weather services and wire platform into server` | TDD + Phase 3 live Windows smoke test |
 | 12 | Phase 4 | [Deck App Shell, Legacy Vite & WS Client](tasks/12-deck-vite-legacy-and-ws-client.md) | `phase-4` | `pending` | — | TDD for client chunk assembly, Safari 12+ build |
 | 13 | Phase 4 | [Deck Pairing, Grid, Tiles & NoSleep](tasks/13-deck-pairing-grid-tiles-and-nosleep.md) | `phase-4` | `pending` | — | PIN screen, `?pin=`, 4 tile styles, silent video keep-awake |
 | 14 | Phase 4 | [Deck Widgets & Process Sheet](tasks/14-deck-widgets-and-process-sheet.md) | `phase-4` | `pending` | — | Clock, Metric, NowPlaying, Weather, Value + 320×568 smoke test |
@@ -53,4 +53,4 @@ _None._ (The earlier CoreAudio blocker was resolved: `IMMDevice.Activate` must b
 - **2026-11-28 (Phase 1 approved)**: merged `phase-1` into `main` with `--no-ff`, pushed `main`, created/pushed `phase-2`.
 - **2026-11-28**: Phase 2 complete on `phase-2` (tasks 04–07, 4 atomic commits each pushed to `origin/phase-2`, 111 tests passing, typecheck + build clean). Live smoke test on `:7429` passed: `/api/hello` 200 with PIN + LAN URL, `/api/layout` 200, `/manage/` 200 placeholder, `PUT /api/layout` without `x-deck` 403, startup banner + ASCII QR printed. Notes: `ws` and `qrcode-terminal` added to `@deck/agent`; all client action frames are resolved server-side from the saved layout; guards use the *bound* port so ephemeral-port tests work. Awaiting approval to merge `phase-2` into `main`, push `main`, and start Phase 3.
 - **2026-11-28 (Phase 2 approved)**: merged `phase-2` into `main` with `--no-ff`, pushed `main`, created/pushed `phase-3`.
-- **2026-11-28 (Phase 3 unblocked)**: user supplied the correct COM declaration — `IMMDevice.Activate` must be the FIRST method in the interface and called with `CLSCTX_ALL = 23`. Applied, cleared cached DLLs, re-ran smoke: `volume.get -> { level: 100, muted: false }`, `idle -> 44.5`. Warm cached calls are 3–5 ms; cold process+helper startup is ~620–890 ms. `volume.get` returns `null` gracefully when no render endpoint exists. Task 09 complete.
+- **2026-11-28 (Phase 3 complete)**: tasks 08–11 committed and pushed to `origin/phase-3`. Final verification: `npm run typecheck` 0 errors, `npm test` 14 files / 146 tests passing / 0 skipped. Live smoke on `:7429`: `/api/apps` returned 121 Start Menu apps, `GET /api/hello` + `/api/layout` 200, stats loop log present, 2 helper PowerShell processes and 1 long-lived `nvidia-smi` running, no stderr errors, clean SIGINT shutdown with zero orphan `powershell.exe`/`nvidia-smi.exe`. `/api/apps/icon` returns a valid PNG data URL; `apps.icon` payload uses `appId` (the worker reserves `id` for correlation). Server tests keep OS calls inert via `createNullPlatform()`; the CLI injects the real Win32 platform and disposes it on shutdown. Awaiting approval to merge `phase-3` into `main`, push `main`, and start Phase 4.

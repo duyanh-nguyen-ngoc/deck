@@ -9,6 +9,39 @@ export function currentPlatformId(): NodeJS.Platform {
 
 export type OwnedPlatform = Platform & { dispose(): Promise<void> }
 
+/** No-op platform used by hermetic server tests and unsupported hosts. */
+export function createNullPlatform(): Platform {
+  return {
+    id: process.platform,
+    async sendHotkey() {},
+    async typeText() {},
+    async lockScreen() {},
+    async openTarget() {},
+    async runShell() {},
+    async takeScreenshot() {},
+    async mediaCommand() {},
+    async readMedia() {
+      return null
+    },
+    async readVolume() {
+      return null
+    },
+    async setVolume() {},
+    async listApps() {
+      return []
+    },
+    async getAppIcon() {
+      return null
+    },
+    async topProcesses() {
+      return []
+    },
+    async netCounters() {
+      return null
+    },
+  }
+}
+
 /** Creates the platform adapter for the current OS, including its helpers. */
 export async function createPlatform(): Promise<OwnedPlatform> {
   if (process.platform === 'win32') {
