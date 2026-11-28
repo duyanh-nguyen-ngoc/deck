@@ -77,7 +77,7 @@ async function hashFiles(root: string, files: string[]): Promise<string> {
 function readManifestString(files: Record<string, string>): string {
   const raw = files['deck.json'] ?? files['nookdeck.json']
   if (raw === undefined) throw new Error('plugin manifest deck.json or nookdeck.json is missing')
-  return raw
+  return raw.replace(/^\uFEFF/, '')
 }
 
 function parseSlugOrUrl(input: string): { owner: string; repo: string; branch: string; subpath: string } {

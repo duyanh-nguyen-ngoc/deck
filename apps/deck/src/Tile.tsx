@@ -66,6 +66,8 @@ export function Tile(props: TileProps): ComponentChildren {
           state: props.state,
           onControl: (control, value) => props.client.sendControl(props.pageId, item.id, control, value),
           onOpenProcesses: props.onProcesses,
+          pageId: props.pageId,
+          sendPluginCardAction: props.client.sendPluginCardAction,
         })
       ) : (
         <div class="tile__button">

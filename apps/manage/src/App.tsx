@@ -1,22 +1,24 @@
 ﻿import type { JSX } from 'react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { Item, Layout } from '@deck/shared'
 
 import { api } from './api.ts'
-import type { Hello } from './api.ts'
+import type { Hello, PluginSummary } from './api.ts'
 import { GridEditor } from './components/GridEditor.tsx'
 import { PairingModal } from './components/PairingModal.tsx'
+import { PluginsPanel } from './components/PluginsPanel.tsx'
 import { ThemeEditor } from './components/ThemeEditor.tsx'
 import { TileInspector } from './components/TileInspector.tsx'
 import { WebhooksPanel } from './components/WebhooksPanel.tsx'
 
-type Tab = 'layout' | 'theme' | 'devices' | 'webhooks'
+type Tab = 'layout' | 'theme' | 'devices' | 'webhooks' | 'plugins'
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'layout', label: 'Layout Editor' },
   { id: 'theme', label: 'Theme' },
   { id: 'devices', label: 'Devices & Pairing' },
   { id: 'webhooks', label: 'Webhooks' },
+  { id: 'plugins', label: 'Plugins' },
 ]
 
 export function App(): JSX.Element {
@@ -26,11 +28,21 @@ export function App(): JSX.Element {
   const [dirty, setDirty] = useState(false)
   const [status, setStatus] = useState('')
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null)
+  const [plugins, setPlugins] = useState<PluginSummary[]>([])
+
+  const refreshPlugins = useCallback(async () => {
+    try {
+      setPlugins(await api.getPlugins())
+    } catch {
+      // The agent may not be reachable while the UI is starting.
+    }
+  }, [])
 
   useEffect(() => {
     void api.getHello().then(setHello).catch((cause: Error) => setStatus(cause.message))
     void api.getLayout().then(setLayout).catch((cause: Error) => setStatus(cause.message))
-  }, [])
+    void refreshPlugins()
+  }, [refreshPlugins])
 
   function changeLayout(next: Layout): void {
     setLayout(next)
@@ -108,6 +120,13 @@ export function App(): JSX.Element {
               <TileInspector
                 item={layout.pages.flatMap((page) => page.items).find((item) => item.id === selectedItemId) ?? null}
                 onChange={changeItem}
+                pluginActions={plugins.flatMap((plugin) =>
+                  (plugin.manifest?.actions ?? []).map((action) => ({
+                    pluginId: plugin.id,
+                    actionId: action.id,
+                    label: `${plugin.name}: ${action.name}`,
+                  })),
+                )}
               />
             </div>
           )}
@@ -119,6 +138,7 @@ export function App(): JSX.Element {
             />
           )}
           {tab === 'webhooks' && <WebhooksPanel />}
+          {tab === 'plugins' && <PluginsPanel onPluginsChanged={() => void refreshPlugins()} />}
         </div>
       </main>
     </div>

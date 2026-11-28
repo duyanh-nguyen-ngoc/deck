@@ -27,6 +27,52 @@ export type WebhookSummary = {
   createdAt: string
 }
 
+export type PluginPermissions = {
+  network: string[]
+  shell?: boolean
+  keyboard?: boolean
+  storage?: boolean
+  notify?: boolean
+}
+
+export type PluginSettingDef = {
+  key: string
+  type: 'string' | 'number' | 'boolean' | 'select' | 'secret'
+  label: string
+  default?: string | number | boolean
+  options?: string[]
+}
+
+export type PluginWidgetDef = {
+  id: string
+  name: string
+  render: string
+}
+
+export type PluginActionDef = { id: string; name: string }
+
+export type PluginSummary = {
+  id: string
+  name: string
+  version: string
+  author?: string
+  description?: string
+  main: string | null
+  enabled: boolean
+  granted: PluginPermissions | null
+  settings: Record<string, string | number | boolean>
+  source: { kind: string; detail: string }
+  manifest: {
+    id?: string
+    name?: string
+    version?: string
+    permissions: PluginPermissions
+    settings: PluginSettingDef[]
+    widgets: PluginWidgetDef[]
+    actions: PluginActionDef[]
+  }
+}
+
 export type CreatedWebhook = WebhookSummary & { secret: string }
 
 async function request<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
@@ -72,4 +118,24 @@ export const api = {
     request<Array<{ name: string; latitude: number; longitude: number; country?: string }>>(
       `/api/weather/geocode?q=${encodeURIComponent(query)}`,
     ),
+  getPlugins: async () =>
+    (await request<PluginSummary[]>('/api/plugins')).map((plugin) => ({
+      ...plugin,
+      name: plugin.name ?? plugin.manifest?.name ?? plugin.id,
+      version: plugin.version ?? plugin.manifest?.version ?? '0.0.0',
+    })),
+  installPlugin: (source: string) => request<PluginSummary>('/api/plugins', 'POST', { source }),
+  removePlugin: (id: string) => request<{ removed: boolean }>(`/api/plugins/${encodeURIComponent(id)}`, 'DELETE'),
+  grantPlugin: (id: string, permissions: PluginPermissions) =>
+    request<PluginSummary>(`/api/plugins/${encodeURIComponent(id)}/grant`, 'POST', { permissions }),
+  setPluginEnabled: (id: string, enabled: boolean) =>
+    request<PluginSummary>(`/api/plugins/${encodeURIComponent(id)}/enabled`, 'POST', { enabled }),
+  setPluginSettings: (id: string, settings: Record<string, string | number | boolean>) =>
+    request<PluginSummary>(`/api/plugins/${encodeURIComponent(id)}/settings`, 'PUT', settings),
+  getPluginLogs: (id: string) =>
+    request<{ lines: string[] }>(`/api/plugins/${encodeURIComponent(id)}/logs`),
+  restartPlugin: (id: string) =>
+    request<{ restarted: boolean }>(`/api/plugins/${encodeURIComponent(id)}/restart`, 'POST'),
+  stopPlugin: (id: string) =>
+    request<{ stopped: boolean }>(`/api/plugins/${encodeURIComponent(id)}/stop`, 'POST'),
 }
