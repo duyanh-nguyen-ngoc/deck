@@ -24,6 +24,10 @@ use rust_embed::RustEmbed;
 use serde_json::{json, Value};
 use tokio::sync::{broadcast, RwLock};
 
+use crate::actions::{ActionRunner, NoopActionSink};
+use crate::platform::win32::Win32Platform;
+use crate::platform::{Platform, VolumeChange};
+use crate::stats::StatsService;
 use crate::weather::WeatherService;
 
 #[derive(RustEmbed)]
@@ -51,13 +55,24 @@ pub struct AppState {
     pub events: broadcast::Sender<String>,
     pub executed: tokio::sync::Mutex<Vec<ExecutedEvent>>,
     pub weather: WeatherService,
+    pub platform: Arc<dyn Platform>,
+    pub action_runner: Arc<ActionRunner>,
+    pub stats: tokio::sync::Mutex<StatsService>,
 }
 
 impl AppState {
     pub fn new(data_dir: PathBuf, port: u16) -> Self {
+        Self::new_with_platform(data_dir, port, Arc::new(Win32Platform))
+    }
+
+    pub fn new_with_platform(data_dir: PathBuf, port: u16, platform: Arc<dyn Platform>) -> Self {
         let config = ConfigStore::new(data_dir.clone());
         let layout = config.load_layout();
         let (events, _) = broadcast::channel(128);
+        let action_runner = Arc::new(ActionRunner::new(
+            platform.clone(),
+            Arc::new(NoopActionSink),
+        ));
 
         Self {
             port,
@@ -69,6 +84,9 @@ impl AppState {
             events,
             executed: tokio::sync::Mutex::new(Vec::new()),
             weather: WeatherService::new(),
+            platform,
+            action_runner,
+            stats: tokio::sync::Mutex::new(StatsService::new()),
         }
     }
 
@@ -386,6 +404,11 @@ async fn handle_client_frame(state: &Arc<AppState>, text: &str) {
                         state.executed.lock().await.push(ExecutedEvent::Action(
                             serde_json::to_string(action).unwrap_or_default(),
                         ));
+                        let runner = state.action_runner.clone();
+                        let owned = action.clone();
+                        tokio::spawn(async move {
+                            let _ = runner.run(&owned, 0).await;
+                        });
                     }
                 }
             }
@@ -409,6 +432,19 @@ async fn handle_client_frame(state: &Arc<AppState>, text: &str) {
                         .lock()
                         .await
                         .push(ExecutedEvent::Control(frame.control.clone()));
+
+                    let platform = state.platform.clone();
+                    let control = frame.control.clone();
+                    let value = frame.value.unwrap_or(0.0);
+                    tokio::spawn(async move {
+                        if control == "volume" {
+                            let _ = platform
+                                .set_volume(VolumeChange::Level(value.clamp(0.0, 100.0) as u32))
+                                .await;
+                        } else {
+                            let _ = platform.media_command(&control).await;
+                        }
+                    });
                 }
             }
         }
@@ -434,10 +470,11 @@ async fn handle_client_frame(state: &Arc<AppState>, text: &str) {
                 }
             }
         }
-        ClientMessage::Processes(_) => {
+        ClientMessage::Processes(frame) => {
+            let sort = frame.sort.as_deref().unwrap_or("cpu");
+            let processes = state.platform.top_processes(sort).await.unwrap_or_default();
             let _ = state.events.send(
-                serde_json::to_string(&ServerMessage::Processes { processes: vec![] })
-                    .unwrap_or_default(),
+                serde_json::to_string(&ServerMessage::Processes { processes }).unwrap_or_default(),
             );
         }
     }
@@ -605,7 +642,7 @@ async fn list_apps(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Re
     if let Some(denied) = state.deny("GET", &headers) {
         return denied;
     }
-    Json(serde_json::json!([])).into_response()
+    Json(state.platform.list_apps().await.unwrap_or_default()).into_response()
 }
 
 async fn app_icon(
@@ -616,10 +653,14 @@ async fn app_icon(
     if let Some(denied) = state.deny("GET", &headers) {
         return denied;
     }
-    if !query.contains_key("id") {
-        return bad_request("missing id");
+    let id = match query.get("id") {
+        Some(id) => id,
+        None => return bad_request("missing id"),
+    };
+    match state.platform.get_app_icon(id).await {
+        Ok(Some(icon)) => Json(json!({"icon": icon})).into_response(),
+        _ => StatusCode::NOT_FOUND.into_response(),
     }
-    StatusCode::NOT_FOUND.into_response()
 }
 
 async fn get_weather(
@@ -667,6 +708,19 @@ async fn geocode(
 }
 
 pub async fn run_server(state: Arc<AppState>, port: u16) -> anyhow::Result<()> {
+    let stats_state = state.clone();
+    tokio::spawn(async move {
+        let mut interval = tokio::time::interval(std::time::Duration::from_millis(2000));
+        loop {
+            interval.tick().await;
+            let mut service = stats_state.stats.lock().await;
+            service.refresh_cpu().await;
+            let sample = service.sample();
+            drop(service);
+            stats_state.broadcast(ServerMessage::Stats { stats: sample });
+        }
+    });
+
     let listener = tokio::net::TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], port))).await?;
     axum::serve(listener, app(state)).await?;
     Ok(())

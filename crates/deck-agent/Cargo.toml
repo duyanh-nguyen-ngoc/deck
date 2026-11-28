@@ -17,8 +17,27 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "rus
 rust-embed = "8"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
+hex = "0.4"
+sysinfo = "0.35"
 tokio = { version = "1", features = ["full"] }
 tower = { version = "0.5", features = ["util"] }
+async-trait = "0.1"
+windows = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_System_Threading",
+  "Win32_Media_Audio",
+  "Win32_Media_Audio_Endpoints",
+  "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_Variant",
+  "Win32_Storage_FileSystem",
+  "Win32_UI_Shell",
+  "Win32_Graphics_Gdi",
+  "Media",
+  "Media_Control"
+] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

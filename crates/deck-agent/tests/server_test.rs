@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
+use deck_agent::platform::NullPlatform;
 use deck_agent::server::{app, AppState, ExecutedEvent};
 use futures_util::{SinkExt, StreamExt};
 use reqwest::Client;
@@ -35,7 +36,11 @@ impl TestServer {
         ));
         std::fs::create_dir_all(&dir).unwrap();
 
-        let state = Arc::new(AppState::new(dir.clone(), port));
+        let state = Arc::new(AppState::new_with_platform(
+            dir.clone(),
+            port,
+            Arc::new(NullPlatform),
+        ));
         let router = app(state.clone());
         let handle = tokio::spawn(async move {
             let _ = axum::serve(listener, router).await;
