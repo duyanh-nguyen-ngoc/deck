@@ -62,7 +62,11 @@ while ($true) {
         switch ([string]$request.op) {
             'volume.get' {
                 $volume = [DeckNative.Audio]::GetVolume()
-                Write-Response -Id $id -Ok $true -Data @{ level = [int]$volume.level; muted = [bool]$volume.muted }
+                if ($null -eq $volume) {
+                    Write-Response -Id $id -Ok $true -Data $null
+                } else {
+                    Write-Response -Id $id -Ok $true -Data @{ level = [int]$volume.level; muted = [bool]$volume.muted }
+                }
             }
             'volume.set' {
                 $command = [string]$request.command

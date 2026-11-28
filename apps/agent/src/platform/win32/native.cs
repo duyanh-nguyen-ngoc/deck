@@ -165,9 +165,12 @@ namespace DeckNative
         [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
         private interface IMMDevice
         {
+            // IMMDevice's vtable order starts with Activate. Declaring it first
+            // is required for correct COM slot mapping in PowerShell 5.1.
+            [PreserveSig] int Activate(ref Guid iid, uint dwClsCtx, IntPtr pActivationParams, [MarshalAs(UnmanagedType.IUnknown)] out object ppInterface);
+            [PreserveSig] int OpenPropertyStore(int stgmAccess, out IntPtr ppProperties);
             [PreserveSig] int GetId(out IntPtr ppId);
             [PreserveSig] int GetState(out int pdwState);
-            [PreserveSig] int OpenPropertyStore(int stgmAccess, out IntPtr ppProperties);
         }
 
         [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -200,38 +203,25 @@ namespace DeckNative
             {
                 IMMDevice device;
                 int hr = enumerator.GetDefaultAudioEndpoint(0, 0, out device);
-                if (hr != 0 || device == null)
-                    throw new InvalidOperationException("No default render endpoint (HRESULT " + hr + ")");
+                if (hr != 0 || device == null) return null;
 
                 try
                 {
-                    IntPtr devicePointer = Marshal.GetIUnknownForObject(device);
-                    try
-                    {
-                        Guid iid = new Guid("5CDF2C82-841E-4546-9722-0CF74078229A");
-                        IntPtr volumePointer;
-                        hr = Marshal.QueryInterface(devicePointer, ref iid, out volumePointer);
-                        if (hr != 0 || volumePointer == IntPtr.Zero)
-                            throw new InvalidOperationException("IAudioEndpointVolume unavailable (HRESULT " + hr + ")");
-
-                        try
-                        {
-                            return (IAudioEndpointVolume)Marshal.GetObjectForIUnknown(volumePointer);
-                        }
-                        finally
-                        {
-                            Marshal.Release(volumePointer);
-                        }
-                    }
-                    finally
-                    {
-                        Marshal.Release(devicePointer);
-                    }
+                    Guid iid = typeof(IAudioEndpointVolume).GUID;
+                    object endpointVolume;
+                    hr = device.Activate(ref iid, 23, IntPtr.Zero, out endpointVolume);
+                    if (hr != 0 || endpointVolume == null) return null;
+                    return (IAudioEndpointVolume)endpointVolume;
                 }
                 finally
                 {
                     Marshal.ReleaseComObject(device);
                 }
+            }
+            catch
+            {
+                // Headless or audio-less hosts simply report no volume.
+                return null;
             }
             finally
             {
@@ -242,6 +232,8 @@ namespace DeckNative
         public static VolumeResult GetVolume()
         {
             IAudioEndpointVolume volume = GetEndpointVolume();
+            if (volume == null) return null;
+
             try
             {
                 float scalar;
@@ -266,6 +258,8 @@ namespace DeckNative
         public static void SetVolume(int level)
         {
             IAudioEndpointVolume volume = GetEndpointVolume();
+            if (volume == null) return;
+
             try
             {
                 float scalar = Math.Max(0f, Math.Min(100f, level)) / 100f;
@@ -280,12 +274,15 @@ namespace DeckNative
 
         public static void StepVolume(int delta)
         {
-            SetVolume(GetVolume().level + delta);
+            VolumeResult current = GetVolume();
+            if (current != null) SetVolume(current.level + delta);
         }
 
         public static void ToggleMute()
         {
             IAudioEndpointVolume volume = GetEndpointVolume();
+            if (volume == null) return;
+
             try
             {
                 bool muted;
