@@ -1,8 +1,8 @@
 # STATUS.md — Project Progress & Handoff Ledger
 
-- **Current Phase**: Phase 2 — Local Agent Server, Security Guards & Pairing (Complete — awaiting review checkpoint)
-- **Active Branch**: `phase-2`
-- **Next Task**: Phase 2 review checkpoint — results presented; wait for approval to merge `phase-2` → `main`, push `main`, and start Phase 3.
+- **Current Phase**: Phase 3 — Windows Platform Adapter, Actions & Telemetry (Complete — awaiting review checkpoint)
+- **Active Branch**: `phase-3`
+- **Next Task**: Phase 3 review checkpoint — results presented; wait for approval to merge `phase-3` → `main`, push `main`, and start Phase 4.
 
 ---
 
@@ -17,10 +17,10 @@
 | 05 | Phase 2 | [Security Guards & PIN Rate Limiter](tasks/05-security-guards-and-ratelimit.md) | `phase-2` | `done` | `feat(agent): add localhost CSRF guards and PIN rate limiter` | TDD: localhost CSRF/Host/Origin, WS Origin, 5/min 429 |
 | 06 | Phase 2 | [Pairing Auth & LAN Discovery](tasks/06-pairing-and-lan-discovery.md) | `phase-2` | `done` | `feat(agent): add PIN pairing, hashed cookies, and LAN discovery` | TDD: 6-digit PIN, SHA-256 cookies, LAN IPv4 + QR |
 | 07 | Phase 2 | [HTTP/WS Server, Webhooks & CLI](tasks/07-http-ws-server-and-webhooks.md) | `phase-2` | `done` | `feat(agent): add HTTP/WS server, webhooks, and CLI` | TDD + Phase 2 live smoke test |
-| 08 | Phase 3 | [Platform Interface, Keys & Action Runner](tasks/08-platform-interface-and-action-runner.md) | `phase-3` | `pending` | — | TDD: `Platform`, Win32 VK map, macro runner |
-| 09 | Phase 3 | [Win32 `native.cs` & Input/Audio Helper](tasks/09-win32-native-cs-and-input-helper.md) | `phase-3` | `pending` | — | Cached DLL, UTF-8 NDJSON, `SendInput`, Lock, CoreAudio |
-| 10 | Phase 3 | [Win32 Media Helper (GSMTC, Apps, Net)](tasks/10-win32-media-helper-gsmtc-apps-net.md) | `phase-3` | `pending` | — | `RunspacePool`, GSMTC `AsTask`, `.lnk` icons, procs, net |
-| 11 | Phase 3 | [Stats, GPU & Weather Services](tasks/11-stats-gpu-and-weather-services.md) | `phase-3` | `pending` | — | TDD + Phase 3 live Windows smoke test |
+| 08 | Phase 3 | [Platform Interface, Keys & Action Runner](tasks/08-platform-interface-and-action-runner.md) | `phase-3` | `done` | `feat(agent): add platform interface, Win32 keys, and action runner` | TDD: `Platform`, Win32 VK map, macro runner |
+| 09 | Phase 3 | [Win32 `native.cs` & Input/Audio Helper](tasks/09-win32-native-cs-and-input-helper.md) | `phase-3` | `done` | `feat(win32): add native input P-Invoke, CoreAudio, and NDJSON worker` | Cached DLL, UTF-8 NDJSON, `SendInput`, Lock, CoreAudio |
+| 10 | Phase 3 | [Win32 Media Helper (GSMTC, Apps, Net)](tasks/10-win32-media-helper-gsmtc-apps-net.md) | `phase-3` | `done` | `feat(win32): add media helper and Windows platform adapter` | `RunspacePool`, GSMTC `AsTask`, `.lnk` icons, procs, net |
+| 11 | Phase 3 | [Stats, GPU & Weather Services](tasks/11-stats-gpu-and-weather-services.md) | `phase-3` | `done` | `feat(agent): add stats/weather services and wire platform into server` | TDD + Phase 3 live Windows smoke test |
 | 12 | Phase 4 | [Deck App Shell, Legacy Vite & WS Client](tasks/12-deck-vite-legacy-and-ws-client.md) | `phase-4` | `pending` | — | TDD for client chunk assembly, Safari 12+ build |
 | 13 | Phase 4 | [Deck Pairing, Grid, Tiles & NoSleep](tasks/13-deck-pairing-grid-tiles-and-nosleep.md) | `phase-4` | `pending` | — | PIN screen, `?pin=`, 4 tile styles, silent video keep-awake |
 | 14 | Phase 4 | [Deck Widgets & Process Sheet](tasks/14-deck-widgets-and-process-sheet.md) | `phase-4` | `pending` | — | Clock, Metric, NowPlaying, Weather, Value + 320×568 smoke test |
@@ -42,7 +42,7 @@
 
 ## Blockers
 
-_None._
+_None._ (The earlier CoreAudio blocker was resolved: `IMMDevice.Activate` must be the first declared method in the COM interface, with `CLSCTX_ALL = 23`.)
 
 ---
 
@@ -52,3 +52,6 @@ _None._
 - **2026-11-28**: Phase 1 complete on `phase-1` (tasks 01–03, 3 atomic commits, 48 tests passing, typecheck + build clean). Toolchain resolved to TypeScript 7.0.2 / Vitest 5.1.2 / Node 26.13.1. Notable decisions: relative imports use `.ts` specifiers with `allowImportingTsExtensions` + `rewriteRelativeImportExtensions`; `@deck/shared` is aliased in `vitest.config.ts`; the agent ships as TypeScript source and its `build` script is a typecheck (a `tsc` emit pulled shared sources outside `rootDir`). Awaiting explicit user approval to merge into `main` and begin Phase 2. No live Windows smoke test is required for Phase 1.
 - **2026-11-28 (Phase 1 approved)**: merged `phase-1` into `main` with `--no-ff`, pushed `main`, created/pushed `phase-2`.
 - **2026-11-28**: Phase 2 complete on `phase-2` (tasks 04–07, 4 atomic commits each pushed to `origin/phase-2`, 111 tests passing, typecheck + build clean). Live smoke test on `:7429` passed: `/api/hello` 200 with PIN + LAN URL, `/api/layout` 200, `/manage/` 200 placeholder, `PUT /api/layout` without `x-deck` 403, startup banner + ASCII QR printed. Notes: `ws` and `qrcode-terminal` added to `@deck/agent`; all client action frames are resolved server-side from the saved layout; guards use the *bound* port so ephemeral-port tests work. Awaiting approval to merge `phase-2` into `main`, push `main`, and start Phase 3.
+- **2026-11-28 (Phase 2 approved)**: merged `phase-2` into `main` with `--no-ff`, pushed `main`, created/pushed `phase-3`.
+- **2026-11-28 (Phase 3 complete)**: tasks 08–11 committed and pushed to `origin/phase-3`. Final verification: `npm run typecheck` 0 errors, `npm test` 14 files / 146 tests passing / 0 skipped. Live smoke on `:7429`: `/api/apps` returned 121 Start Menu apps, `GET /api/hello` + `/api/layout` 200, stats loop log present, 2 helper PowerShell processes and 1 long-lived `nvidia-smi` running, no stderr errors, clean SIGINT shutdown with zero orphan `powershell.exe`/`nvidia-smi.exe`. `/api/apps/icon` returns a valid PNG data URL; `apps.icon` payload uses `appId` (the worker reserves `id` for correlation). Server tests keep OS calls inert via `createNullPlatform()`; the CLI injects the real Win32 platform and disposes it on shutdown.
+- **2026-11-28 (Phase 3 review fix)**: CPU utilization now computed from `previousCpu` before the snapshot is replaced; regression test injects CPU snapshots into `StatsService`. 147 tests passing. Approved to merge `phase-3` into `main` and start Phase 4.

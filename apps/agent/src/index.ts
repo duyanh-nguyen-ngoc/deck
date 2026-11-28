@@ -2,6 +2,7 @@ import { createRequire } from 'node:module'
 
 import { APP_NAME, DEFAULT_PORT } from '@deck/shared'
 import { phoneUrls } from './net.ts'
+import { createPlatform } from './platform/index.ts'
 import { createAgent } from './server.ts'
 
 const require = createRequire(import.meta.url)
@@ -48,7 +49,8 @@ if (args.includes('--help') || args.includes('-h')) {
       console.error('Invalid --port value. Expected an integer between 1 and 65535.')
       process.exitCode = 1
     } else {
-      const agent = await createAgent({ port })
+      const platform = await createPlatform()
+      const agent = await createAgent({ port, platform, disposePlatformOnClose: true })
       const pin = agent.pairing.getPin()
       const urls = phoneUrls(port, pin)
 

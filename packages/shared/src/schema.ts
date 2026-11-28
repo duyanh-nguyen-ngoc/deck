@@ -305,7 +305,7 @@ function isMember<T extends string>(value: unknown, allowed: readonly T[]): valu
 function isMacroStep(value: unknown, depth: number): value is MacroStep {
   if (!isRecord(value)) return false
   if (!hasOnlyKeys(value, ['action', 'delayMs'])) return false
-  if (value.delayMs !== undefined && (typeof value.delayMs !== 'number' || !Number.isFinite(value.delayMs) || value.delayMs < 0)) {
+  if (value.delayMs !== undefined && (typeof value.delayMs !== 'number' || !Number.isFinite(value.delayMs))) {
     return false
   }
   return isAction(value.action, depth)

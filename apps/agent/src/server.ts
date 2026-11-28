@@ -29,11 +29,16 @@ import type {
   ServerMessage,
 } from '@deck/shared'
 
+import { ActionRunner } from './actions.ts'
 import { ConfigStore, getDataDir } from './config.ts'
 import { localRequestError, wsOriginAllowed } from './guard.ts'
 import { getLanAddresses, phoneAllowedNames, phoneUrls } from './net.ts'
+import { createNullPlatform } from './platform/index.ts'
+import type { Platform } from './platform/types.ts'
 import { PairingService } from './pairing.ts'
 import { PinRateLimiter } from './ratelimit.ts'
+import { StatsService } from './stats.ts'
+import { WeatherService } from './weather.ts'
 import { WebhookStore } from './webhooks.ts'
 
 export const AGENT_VERSION = '0.1.0'
@@ -58,6 +63,9 @@ export type AgentOptions = {
   onControl?: (resolved: ResolvedControl) => void
   logger?: (message: string) => void
   staticRoots?: { deck?: string; manage?: string }
+  /** Inject a real platform; omitted in tests to keep them OS-independent. */
+  platform?: Platform
+  disposePlatformOnClose?: boolean
 }
 
 export type AgentServer = {
@@ -69,6 +77,7 @@ export type AgentServer = {
   pairing: PairingService
   limiter: PinRateLimiter
   webhooks: WebhookStore
+  platform: Platform
   getLayout(): Promise<Layout>
   broadcast(message: ServerMessage): void
   close(): Promise<void>
@@ -162,15 +171,27 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
   const requestedPort = options.port ?? DEFAULT_PORT
   let port = requestedPort
   const dataDir = options.dataDir ?? getDataDir()
-  const log = options.logger ?? (() => undefined)
+  const log = options.logger ?? ((message: string) => console.log(message))
 
   const config = new ConfigStore(dataDir)
   const pairing = new PairingService(dataDir)
   const limiter = PinRateLimiter()
   const webhooks = new WebhookStore(dataDir)
+  const platform = options.platform ?? createNullPlatform()
+  const actionRunner = ActionRunner(platform)
+  const weather = WeatherService()
   const wss = new WebSocketServer({ noServer: true })
 
   let currentLayout = await config.loadLayout()
+  let cachedMedia: import('@deck/shared').MediaState | null = null
+  const weatherByKey: Record<string, import('@deck/shared').WeatherData> = {}
+  const backgroundTimers: NodeJS.Timeout[] = []
+
+  const stats = StatsService({
+    platform,
+    gpu: options.platform !== undefined,
+    onSample: (sample) => broadcast({ type: 'stats', stats: sample }),
+  })
   let closed = false
 
   async function getLayout(): Promise<Layout> {
@@ -187,6 +208,65 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
   function sendLayout(client: WebSocket, layout: Layout = currentLayout): void {
     if (client.readyState !== WebSocket.OPEN) return
     for (const frame of layoutFrames(layout, {})) client.send(frame)
+  }
+
+  function sendSnapshot(client: WebSocket): void {
+    if (client.readyState !== WebSocket.OPEN) return
+
+    const latest = stats.latest()
+    if (latest !== null) client.send(JSON.stringify({ type: 'stats', stats: latest } satisfies ServerMessage))
+    client.send(JSON.stringify({ type: 'media', media: cachedMedia } satisfies ServerMessage))
+    if (Object.keys(weatherByKey).length > 0) {
+      client.send(JSON.stringify({ type: 'weather', weather: weatherByKey } satisfies ServerMessage))
+    }
+    client.send(JSON.stringify({ type: 'pushed', values: webhooks.getPushedValues() } satisfies ServerMessage))
+  }
+
+  async function refreshMedia(): Promise<void> {
+    try {
+      const media = await platform.readMedia()
+      if (JSON.stringify(media) !== JSON.stringify(cachedMedia)) {
+        cachedMedia = media
+        broadcast({ type: 'media', media })
+      }
+    } catch (error) {
+      log(`[deck] media read failed: ${(error as Error).message}`)
+    }
+  }
+
+  async function refreshWeather(): Promise<void> {
+    const locations: Array<{ latitude: number; longitude: number; name: string; unit: 'c' | 'f' }> = []
+
+    for (const page of currentLayout.pages) {
+      for (const item of page.items) {
+        if (item.kind !== 'widget' || item.widget !== 'weather') continue
+        const options = item.weather
+        locations.push({
+          latitude: options?.latitude ?? 10.82,
+          longitude: options?.longitude ?? 106.63,
+          name: options?.locationName ?? 'Current location',
+          unit: options?.unit ?? 'c',
+        })
+      }
+    }
+
+    for (const location of locations) {
+      try {
+        const data = await weather.getWeather(
+          location.latitude,
+          location.longitude,
+          location.name,
+          location.unit,
+        )
+        weatherByKey[data.locationName] = data
+      } catch (error) {
+        log(`[deck] weather refresh failed: ${(error as Error).message}`)
+      }
+    }
+
+    if (Object.keys(weatherByKey).length > 0) {
+      broadcast({ type: 'weather', weather: weatherByKey })
+    }
   }
 
   async function resolveAction(pageId: string, itemId: string): Promise<ResolvedAction | null> {
@@ -411,12 +491,37 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
       }
 
       if (pathname === '/api/apps' && method === 'GET') {
-        sendJson(response, 200, [])
+        sendJson(response, 200, await platform.listApps())
         return
       }
 
       if (pathname === '/api/apps/icon' && method === 'GET') {
-        sendJson(response, 404, { error: 'App icons arrive with the Windows platform adapter in Phase 3' })
+        const id = url.searchParams.get('id') ?? ''
+        if (id.length === 0) {
+          sendJson(response, 400, { error: 'Missing id' })
+          return
+        }
+        const icon = await platform.getAppIcon(id)
+        if (icon === null) {
+          sendJson(response, 404, { error: 'Icon unavailable' })
+          return
+        }
+        sendJson(response, 200, { icon })
+        return
+      }
+
+      if (pathname === '/api/weather' && method === 'GET') {
+        sendJson(response, 200, weatherByKey)
+        return
+      }
+
+      if (pathname === '/api/weather/geocode' && method === 'GET') {
+        const query = url.searchParams.get('q') ?? ''
+        if (query.length === 0) {
+          sendJson(response, 400, { error: 'Missing q' })
+          return
+        }
+        sendJson(response, 200, await weather.geocode(query))
         return
       }
 
@@ -481,6 +586,7 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
 
   wss.on('connection', (client) => {
     sendLayout(client)
+    sendSnapshot(client)
 
     client.on('message', (data) => {
       let message: unknown
@@ -499,8 +605,14 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
       }
 
       if (message.type === 'action') {
-        void resolveAction(message.pageId, message.itemId).then((resolved) => {
-          if (resolved !== null) options.onAction?.(resolved)
+        void resolveAction(message.pageId, message.itemId).then(async (resolved) => {
+          if (resolved === null) return
+          options.onAction?.(resolved)
+          try {
+            await actionRunner.run(resolved.action)
+          } catch (error) {
+            log(`[deck] action failed: ${(error as Error).message}`)
+          }
         })
         return
       }
@@ -509,12 +621,37 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
         const page = currentLayout.pages.find((candidate) => candidate.id === message.pageId)
         if (page === undefined) return
         const item = page.items.find((candidate) => candidate.id === message.itemId)
-        if (item === undefined) return
+        // Built-in controls are only valid on a Now Playing widget.
+        if (item === undefined || item.kind !== 'widget' || item.widget !== 'nowplaying') return
+
         options.onControl?.({
           control: message.control,
           value: message.value,
           itemId: message.itemId,
           page,
+        })
+
+        void (async () => {
+          try {
+            if (message.control === 'volume') {
+              const level = Math.max(0, Math.min(100, Math.round(message.value ?? 0)))
+              await platform.setVolume({ level })
+            } else {
+              await platform.mediaCommand(message.control)
+            }
+            await refreshMedia()
+          } catch (error) {
+            log(`[deck] control failed: ${(error as Error).message}`)
+          }
+        })()
+        return
+      }
+
+      if (message.type === 'processes') {
+        void platform.topProcesses(message.sort).then((processes) => {
+          if (client.readyState === WebSocket.OPEN) {
+            client.send(JSON.stringify({ type: 'processes', processes } satisfies ServerMessage))
+          }
         })
       }
     })
@@ -531,13 +668,27 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
   const address = server.address()
   port = typeof address === 'object' && address !== null ? address.port : requestedPort
 
+  stats.start()
+  log('[deck] stats sampler started (2s interval, 450 samples retained)')
+  void refreshMedia()
+  void refreshWeather()
+  backgroundTimers.push(setInterval(() => void refreshMedia(), 2_000))
+  backgroundTimers.push(setInterval(() => void refreshWeather(), 15 * 60_000))
+
   async function close(): Promise<void> {
     if (closed) return
     closed = true
 
+    for (const timer of backgroundTimers) clearInterval(timer)
+    await stats.stop()
+
     for (const client of wss.clients) client.terminate()
     await new Promise<void>((resolve) => wss.close(() => resolve()))
     await new Promise<void>((resolve) => server.close(() => resolve()))
+
+    if (options.disposePlatformOnClose === true && typeof platform.dispose === 'function') {
+      await platform.dispose()
+    }
   }
 
   return {
@@ -549,6 +700,7 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
     pairing,
     limiter,
     webhooks,
+    platform,
     getLayout,
     broadcast,
     close,
