@@ -24,6 +24,7 @@
   - Phase 5 → `phase-5`
   - Phase 6 → `phase-6`
   - Phase 7 → `phase-7`
+  - Phase 8 → `phase-8`
 - **One atomic commit per completed task**:
   - Only commit when the task passes **all** verification gates (`npm run typecheck` + `npm test` + any task-specific build/smoke check).
   - Include the `STATUS.md` update (`done` + short commit note) in the same commit or immediately commit `STATUS.md` with it.

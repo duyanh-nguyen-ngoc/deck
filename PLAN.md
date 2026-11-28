@@ -206,6 +206,9 @@ d:\Deck\
 3. **Isolated Code-Plugin Host (`tasks/23`)**: Run `main` code plugins in isolated Node child processes over NDJSON stdio RPC with permission-checked `ctx.net.fetch`, scoped `ctx.storage` (`~/.deck/plugin-data/<id>.json`), `ctx.notify`, and bounded log buffers.
 4. **Phone Renderers & Manage Plugins Tab (`tasks/24`)**: Render all 8 safe plugin renderers in `apps/deck` (no raw HTML/JS), and manage/install/grant/configure/place plugins in `apps/manage`.
 
+#### Phase 8 — Native Windows System Tray App (`Deck.exe`)
+1. **Tray App & Start Menu Shortcut (`tasks/25`)**: Compile `apps/tray/DeckTray.cs` via built-in .NET Framework `csc.exe /target:winexe` into a windowless `dist/Deck.exe` with single-instance mutex, Windows Job Object child-process cleanup, tray menu (Open Management UI, Pair a Phone, Restart/Stop, Start with Windows, Open Logs, Quit), and `scripts/install-app.ps1` Start Menu shortcut.
+
 ---
 
 ### Key Pitfalls
