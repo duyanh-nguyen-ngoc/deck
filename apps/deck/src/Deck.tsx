@@ -5,6 +5,7 @@ import type { Page } from '@deck/shared'
 import type { DeckClient, DeckState } from './client.ts'
 import type { NoSleep } from './nosleep.ts'
 import { Tile } from './Tile.tsx'
+import { ProcessSheet } from './widgets/ProcessSheet.tsx'
 
 export type DeckProps = {
   client: DeckClient
@@ -77,6 +78,8 @@ export function Deck({ client, noSleep }: DeckProps): ComponentChildren {
   const [processSort, setProcessSort] = useState<'cpu' | 'memory' | null>(null)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
   const autoPaired = useRef(false)
+  const latestNotification = state.notifications[0]
+  const [showToast, setShowToast] = useState(true)
 
   useEffect(() => client.subscribe(setState), [client])
 
@@ -114,6 +117,13 @@ export function Deck({ client, noSleep }: DeckProps): ComponentChildren {
     root.dataset.tileStyle = theme.tileStyle
   }, [state.layout?.theme])
 
+  useEffect(() => {
+    if (latestNotification === undefined) return
+    setShowToast(true)
+    const timer = setTimeout(() => setShowToast(false), 5000)
+    return () => clearTimeout(timer)
+  }, [latestNotification?.id])
+
   const pages: Page[] = state.layout?.pages ?? []
   const page = pages[Math.min(pageIndex, Math.max(0, pages.length - 1))]
 
@@ -148,8 +158,6 @@ export function Deck({ client, noSleep }: DeckProps): ComponentChildren {
       dx < 0 ? Math.min(current + 1, pages.length - 1) : Math.max(current - 1, 0),
     )
   }
-
-  const latestNotification = state.notifications[0]
 
   return (
     <div class="deck">
@@ -200,30 +208,19 @@ export function Deck({ client, noSleep }: DeckProps): ComponentChildren {
         ))}
       </main>
 
-      {latestNotification !== undefined && (
-        <div class={`toast toast--${latestNotification.level ?? 'info'}`}>
+      {latestNotification !== undefined && showToast && (
+        <div class={`toast toast--${latestNotification.level ?? 'info'}`} onClick={() => setShowToast(false)}>
           <strong>{latestNotification.title}</strong>
           {latestNotification.body !== undefined && <span>{latestNotification.body}</span>}
         </div>
       )}
 
       {processSort !== null && (
-        <div class="sheet" onClick={() => setProcessSort(null)}>
-          <div class="sheet__panel" onClick={(event) => event.stopPropagation()}>
-            <div class="sheet__header">
-              <strong>Top processes ({processSort})</strong>
-              <button onClick={() => setProcessSort(null)}>Close</button>
-            </div>
-            <ul class="sheet__list">
-              {state.processes.map((process) => (
-                <li key={process.pid}>
-                  <span>{process.name}</span>
-                  <span>{process.cpu.toFixed(0)} ms · {process.memory.toFixed(0)} MB</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <ProcessSheet
+          sort={processSort}
+          processes={state.processes}
+          onClose={() => setProcessSort(null)}
+        />
       )}
     </div>
   )

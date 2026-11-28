@@ -344,10 +344,7 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
 
         limiter.recordSuccess(ip)
         response.setHeader('Set-Cookie', result.cookieHeader)
-        sendJson(response, 200, {
-          token: result.token,
-          device: pairing.summary(result.device),
-        })
+        sendJson(response, 200, { device: pairing.summary(result.device) })
         return
       }
 

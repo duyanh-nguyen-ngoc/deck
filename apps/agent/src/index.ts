@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
 
 import { APP_NAME, DEFAULT_PORT } from '@deck/shared'
 import { phoneUrls } from './net.ts'
@@ -50,7 +51,13 @@ if (args.includes('--help') || args.includes('-h')) {
       process.exitCode = 1
     } else {
       const platform = await createPlatform()
-      const agent = await createAgent({ port, platform, disposePlatformOnClose: true })
+      const deckRoot = fileURLToPath(new URL('../../deck/dist/', import.meta.url))
+      const agent = await createAgent({
+        port,
+        platform,
+        disposePlatformOnClose: true,
+        staticRoots: { deck: deckRoot },
+      })
       const pin = agent.pairing.getPin()
       const urls = phoneUrls(port, pin)
 

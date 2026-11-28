@@ -361,3 +361,224 @@ body {
   padding: 8px 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
+
+/* ---------- Widgets ---------- */
+
+.clock,
+.metric,
+.nowplaying,
+.weather,
+.value {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.clock__time {
+  font-size: clamp(18px, 6vw, 34px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.clock__date,
+.clock__zone {
+  font-size: clamp(9px, 2.4vw, 12px);
+  color: var(--muted);
+}
+
+.clock--minimal .clock__time {
+  font-weight: 500;
+}
+
+.clock__analog {
+  width: min(80%, 96px);
+  height: min(80%, 96px);
+}
+
+.clock__flip-cards {
+  display: flex;
+  gap: 2px;
+}
+
+.clock__flip-card {
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+  padding: 3px 4px;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(14px, 4vw, 24px);
+}
+
+.clock__flip-card.is-separator {
+  background: transparent;
+  padding: 3px 0;
+}
+
+.clock--world {
+  gap: 1px;
+}
+
+.metric__title {
+  font-size: clamp(9px, 2.4vw, 12px);
+  color: var(--muted);
+}
+
+.metric__chart,
+.metric__gauge {
+  width: 100%;
+  max-width: 110px;
+  height: 60%;
+  max-height: 70px;
+}
+
+.metric__number {
+  font-size: clamp(20px, 6vw, 32px);
+  font-weight: 700;
+}
+
+.metric__bar-track {
+  width: 80%;
+  height: 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.metric__bar-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.nowplaying {
+  position: relative;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 8px;
+}
+
+.nowplaying__art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-image: var(--artwork, none);
+  background-size: cover;
+  background-position: center;
+  filter: blur(16px);
+  opacity: 0.35;
+  transform: scale(1.2);
+}
+
+.nowplaying__info,
+.nowplaying__controls,
+.nowplaying__volume {
+  position: relative;
+  width: 100%;
+}
+
+.nowplaying__info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.nowplaying__title,
+.nowplaying__artist {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nowplaying__title {
+  font-size: clamp(12px, 3vw, 16px);
+  font-weight: 700;
+}
+
+.nowplaying__artist {
+  font-size: clamp(9px, 2.4vw, 12px);
+  color: var(--muted);
+}
+
+.nowplaying__controls {
+  display: flex;
+  justify-content: space-between;
+}
+
+.nowplaying__controls button,
+.nowplaying__volume button {
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  border-radius: 10px;
+  min-width: 34px;
+  min-height: 30px;
+  font-size: 15px;
+}
+
+.nowplaying__volume {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nowplaying__volume input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.nowplaying--idle {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.nowplaying__idle-icon {
+  font-size: 24px;
+}
+
+.weather__icon {
+  font-size: clamp(20px, 5vw, 30px);
+}
+
+.weather__temp {
+  font-size: clamp(18px, 5vw, 28px);
+  font-weight: 700;
+}
+
+.weather__location,
+.weather__forecast {
+  font-size: clamp(9px, 2.2vw, 11px);
+  color: var(--muted);
+}
+
+.weather__forecast {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 8px;
+}
+
+.value__label,
+.value__sub {
+  font-size: clamp(9px, 2.3vw, 12px);
+  color: var(--muted);
+}
+
+.value__number {
+  font-size: clamp(18px, 5vw, 28px);
+  font-weight: 700;
+}
+
+.sheet__empty {
+  color: var(--muted);
+  justify-content: center;
+}

@@ -1,8 +1,8 @@
 # STATUS.md — Project Progress & Handoff Ledger
 
-- **Current Phase**: Phase 4 — Phone Touch Panel (Preact + Legacy Vite) — In Progress
+- **Current Phase**: Phase 4 — Phone Touch Panel (Preact + Legacy Vite) (Complete — awaiting review checkpoint)
 - **Active Branch**: `phase-4`
-- **Next Task**: [`tasks/14-deck-widgets-and-process-sheet.md`](tasks/14-deck-widgets-and-process-sheet.md) — `in_progress`
+- **Next Task**: Phase 4 review checkpoint — results presented; wait for approval to merge `phase-4` → `main`, push `main`, and start Phase 5.
 
 ---
 
@@ -23,7 +23,7 @@
 | 11 | Phase 3 | [Stats, GPU & Weather Services](tasks/11-stats-gpu-and-weather-services.md) | `phase-3` | `done` | `feat(agent): add stats/weather services and wire platform into server` | TDD + Phase 3 live Windows smoke test |
 | 12 | Phase 4 | [Deck App Shell, Legacy Vite & WS Client](tasks/12-deck-vite-legacy-and-ws-client.md) | `phase-4` | `done` | `feat(deck): scaffold legacy Vite app and WS frame reducer` | TDD for client chunk assembly, Safari 12+ build |
 | 13 | Phase 4 | [Deck Pairing, Grid, Tiles & NoSleep](tasks/13-deck-pairing-grid-tiles-and-nosleep.md) | `phase-4` | `done` | `feat(deck): add pairing screen, swipeable grid, tiles, and keep-awake` | PIN screen, `?pin=`, 4 tile styles, silent video keep-awake |
-| 14 | Phase 4 | [Deck Widgets & Process Sheet](tasks/14-deck-widgets-and-process-sheet.md) | `phase-4` | `in_progress` | — | Clock, Metric, NowPlaying, Weather, Value + 320×568 smoke test |
+| 14 | Phase 4 | [Deck Widgets & Process Sheet](tasks/14-deck-widgets-and-process-sheet.md) | `phase-4` | `done` | `feat(deck): add widgets, process sheet, and serve built deck from agent` | Clock, Metric, NowPlaying, Weather, Value + 320×568 smoke test |
 | 15 | Phase 5 | [Manage Shell, API Client & Pairing/Webhooks](tasks/15-manage-shell-api-and-pairing-devices.md) | `phase-5` | `pending` | — | React 19 + Tailwind v4, `x-deck: 1`, QR/PIN, devices, webhooks |
 | 16 | Phase 5 | [Manage Grid Editor & Device Frame](tasks/16-manage-grid-editor-and-device-frame.md) | `phase-5` | `pending` | — | Drag/resize, phone frames, page CRUD, Undo, Save → WS |
 | 17 | Phase 5 | [Manage Tile Inspector & Theme Editor](tasks/17-manage-tile-inspector-and-theme-editor.md) | `phase-5` | `pending` | — | Hotkey recorder, app picker, presets + Phase 5 E2E smoke test |
@@ -55,3 +55,5 @@ _None._ (The earlier CoreAudio blocker was resolved: `IMMDevice.Activate` must b
 - **2026-11-28 (Phase 2 approved)**: merged `phase-2` into `main` with `--no-ff`, pushed `main`, created/pushed `phase-3`.
 - **2026-11-28 (Phase 3 complete)**: tasks 08–11 committed and pushed to `origin/phase-3`. Final verification: `npm run typecheck` 0 errors, `npm test` 14 files / 146 tests passing / 0 skipped. Live smoke on `:7429`: `/api/apps` returned 121 Start Menu apps, `GET /api/hello` + `/api/layout` 200, stats loop log present, 2 helper PowerShell processes and 1 long-lived `nvidia-smi` running, no stderr errors, clean SIGINT shutdown with zero orphan `powershell.exe`/`nvidia-smi.exe`. `/api/apps/icon` returns a valid PNG data URL; `apps.icon` payload uses `appId` (the worker reserves `id` for correlation). Server tests keep OS calls inert via `createNullPlatform()`; the CLI injects the real Win32 platform and disposes it on shutdown.
 - **2026-11-28 (Phase 3 review fix)**: CPU utilization now computed from `previousCpu` before the snapshot is replaced; regression test injects CPU snapshots into `StatsService`. 147 tests passing. Approved to merge `phase-3` into `main` and start Phase 4.
+- **2026-11-28 (Phase 3 approved)**: fix `59e6272` pushed, `phase-3` merged into `main` with `--no-ff`, `main` pushed, `phase-4` created and pushed.
+- **2026-11-28 (Phase 4 complete)**: tasks 12–14 committed and pushed to `origin/phase-4`. Verification: `npm run typecheck` 0 errors, `npm test` 15 files / 156 tests, `npm run build` clean with legacy bundles. Live browser smoke at `:7429`: `/` served the built Deck UI, `?pin=` auto-paired and stripped the query string, 9 tiles rendered with a live Now Playing track, memory changed 72%→68% across two 2s telemetry ticks, and a simulated 320×568 viewport had zero horizontal/vertical overflow (`deckScrollW == clientW == 320`, `deckScrollH == clientH == 568`, max tile bottom 556). `/api/pair` now returns only the device summary (cookie-only auth on the phone). Awaiting approval to merge `phase-4` into `main`, push `main`, and start Phase 5.
