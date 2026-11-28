@@ -1,15 +1,7 @@
 # Third-Party Notices
 
-Deck is an independent clean-room implementation. Portions of its architecture,
-data model, and user experience are inspired by the following project.
-
-## howznguyen/nookdeck
-
-- Source: <https://github.com/howznguyen/nookdeck>
-- License: MIT
-- Usage: architectural inspiration for the LAN agent, phone deck / management
-  UI split, layout schema, WebSocket chunked asset framing, and Windows
-  platform adapter. No source code is copied verbatim.
+Deck is an independent project. This file lists the third-party packages it
+depends on.
 
 ## Runtime and build dependencies
 

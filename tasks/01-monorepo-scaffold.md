@@ -10,7 +10,7 @@
 
 ## Goal
 
-Initialize the `d:\Deck` npm workspaces monorepo with TypeScript configuration, Vitest test runner, workspace skeleton packages (`packages/shared`, `apps/agent`, `apps/deck`, `apps/manage`), and MIT attribution files (`LICENSE`, `THIRD_PARTY_NOTICES.md`) referencing `howznguyen/nookdeck`.
+Initialize the `d:\Deck` npm workspaces monorepo with TypeScript configuration, Vitest test runner, workspace skeleton packages (`packages/shared`, `apps/agent`, `apps/deck`, `apps/manage`), and license files (`LICENSE`, `THIRD_PARTY_NOTICES.md`).
 
 ---
 
@@ -48,9 +48,9 @@ Initialize the `d:\Deck` npm workspaces monorepo with TypeScript configuration, 
    - `@deck/shared` (`packages/shared`): `"main": "./src/index.ts"`, `"types": "./src/index.ts"`, exports `.` pointing to `./src/index.ts`.
    - `@deck/agent` (`apps/agent`): depends on `@deck/shared: "*"`.
    - Note: `apps/deck` and `apps/manage` will be scaffolded in Phases 4 and 5, or stubbed minimally now only if needed for workspace resolution.
-4. **MIT Attribution**:
+4. **Licensing**:
    - `LICENSE`: MIT license.
-   - `THIRD_PARTY_NOTICES.md`: Credit `howznguyen/nookdeck` (MIT) as the architectural inspiration and note any third-party icon/UI libraries used.
+   - `THIRD_PARTY_NOTICES.md`: List third-party packages and any icon/UI libraries used, with their licenses.
 5. Run `npm install` to generate `package-lock.json` and verify workspace linking.
 
 ---

@@ -37,7 +37,7 @@ Build `TileInspector.tsx` (action configurator, hotkey recorder, installed Windo
      - Weather options (city search via `/api/weather/geocode`, `°C`/`°F`).
      - Value widget (`pushKey` selector).
 2. **`ThemeEditor.tsx`**:
-   - Built-in theme presets (e.g., `Nookdeck Dark`, `Nookdeck Light`, `Tokyo Night`, `Catppuccin Mocha`, `Cyberpunk`).
+   - Built-in theme presets (e.g., `Deck Dark`, `Deck Light`, `Tokyo Night`, `Catppuccin Mocha`, `Cyberpunk`).
    - Mode (`dark` | `light` | `auto`), accent color, background/tile/text/muted colors, border radius, grid gap, default tile style.
    - Live preview updates immediately in `DeviceFrame` before saving.
 

@@ -1,37 +1,37 @@
-# Deck — Reverse-Engineered Nookdeck Blueprint & Implementation Plan
+# Deck — Architecture & Implementation Plan
 
-> Based on [`howznguyen/nookdeck`](https://github.com/howznguyen/nookdeck) (MIT). Tailored for Windows 10/11 using **Node.js v26+ (TypeScript)** + a persistent **PowerShell 5.1 P/Invoke worker** (no Bun or native C++ build toolchain required).
+> Deck is an independent project: a personal Stream Deck-style control panel and dashboard for Windows 10/11, built with **Node.js v26+ (TypeScript)** + a persistent **PowerShell 5.1 P/Invoke worker** (no Bun or native C++ build toolchain required).
 
 ---
 
-## 1. Reverse-Engineering `howznguyen/nookdeck`
+## 1. Architecture Overview
 
 ### High-Level Architecture
-Nookdeck is a **local-first LAN agent** (default port `7420`) that serves two separate web SPAs and bridges them to OS-level controls over HTTP + WebSocket:
+Deck is a **local-first LAN agent** (default port `7420`) that serves two separate web SPAs and bridges them to OS-level controls over HTTP + WebSocket:
 
 ```text
 ┌─────────────────────────────┐         LAN (Wi-Fi)         ┌──────────────────────────────┐
 │   Old Phone / Tablet        │ ◄──── HTTP + WebSocket ───► │  Local Agent (:7420)         │
 │   Browser / PWA (No App)    │       Cookie Auth (PIN)     │  - HTTP static + REST API    │
-│   web/deck (Preact, ES5+)   │                             │  - WS state broadcaster      │
+│   apps/deck (Preact, ES5+)  │                             │  - WS state broadcaster      │
 └─────────────────────────────┘                             │  - Config & undo store       │
                                                             │  - Action & macro executor   │
 ┌─────────────────────────────┐      localhost only         │  - OS Platform Adapter       │
 │   PC Browser (:7420/manage) │ ◄──── REST + CSRF Guard ──► │    (Win32 / macOS / Linux)   │
-│   web/manage (React 19)     │                             └──────────────────────────────┘
+│   apps/manage (React 19)    │                             └──────────────────────────────┘
 └─────────────────────────────┘
 ```
 
 ### Key Subsystems & Design Decisions
 1. **Two Distinct Frontends + Shared Core**:
-   - **Phone Deck (`web/deck`)**: Built with **Preact + Vite + `@vitejs/plugin-legacy`** so even old iPhones (iOS 12 Safari) and old Android browsers render smoothly. Includes a PWA manifest (`Add to Home Screen`) and a silent looping video / Wake Lock (`nosleep-video`) to prevent screen sleep.
-   - **Management UI (`web/manage`)**: Built with **React + Tailwind CSS v4 + Vite**, served at `http://localhost:7420/manage/`. Provides a drag-and-drop grid editor, live phone-size preview, icon/app pickers, theme customizer, and QR pairing screen.
-   - **Shared logic (`web/shared`)**: Icon catalog/aliases, grid reflow math, tile styles, lock/screenshot constants.
+   - **Phone Deck (`apps/deck`)**: Built with **Preact + Vite + `@vitejs/plugin-legacy`** so even old iPhones (iOS 12 Safari) and old Android browsers render smoothly. Includes a PWA manifest (`Add to Home Screen`) and a silent looping video / Wake Lock (`nosleep-video`) to prevent screen sleep.
+   - **Management UI (`apps/manage`)**: Built with **React + Tailwind CSS v4 + Vite**, served at `http://localhost:7420/manage/`. Provides a drag-and-drop grid editor, live phone-size preview, icon/app pickers, theme customizer, and QR pairing screen.
+   - **Shared logic (`packages/shared`)**: Icon catalog/aliases, grid reflow math, tile styles, lock/screenshot constants.
 2. **Security & Pairing Model (`src/pairing.ts`, `src/guard.ts`)**:
    - **Phone Auth**: 6-digit rotating PIN + QR code (`http://<LAN-IP>:7420/?pin=XXXXXX`). Pairing returns a random token stored in an `HttpOnly; SameSite=Lax` cookie; the server stores only its `SHA-256` hash + expiry in `~/.deck/devices.json` and verifies with constant-time comparison.
    - **Management Isolation**: All `/api/*` management endpoints only accept `Host` in `localhost | 127.0.0.1 | [::1]` (blocks DNS rebinding), validate `Origin`, and require a custom CSRF header (`x-deck: 1`) + `application/json` on mutations.
 3. **WebSocket Protocol (`src/ws-frames.ts`, `src/server.ts`)**:
-   - **Chunked Asset Framing**: Old iOS Safari (`NSURLSession`) drops WebSocket frames over ~1 MB. Nookdeck splits icon/image asset maps into `≤ 256 KB` `{ type: "assets", assets }` frames before sending `{ type: "layout", layout, assetParts: n }`.
+   - **Chunked Asset Framing**: Old iOS Safari (`NSURLSession`) drops WebSocket frames over ~1 MB. Deck splits icon/image asset maps into `≤ 256 KB` `{ type: "assets", assets }` frames before sending `{ type: "layout", layout, assetParts: n }`.
    - **Server → Phone Messages**: `assets`, `layout`, `stats` (every 2s), `media`, `weather`, `onair`, `pushed`, `notify`, `goto`, `reload`.
    - **Phone → Server Messages**: `action` (button tap / macro / media / volume / lock / screenshot), `processes` (live top processes on CPU tap), `ping`.
 4. **Data Model (`src/config.ts`)**:
@@ -39,15 +39,14 @@ Nookdeck is a **local-first LAN agent** (default port `7420`) that serves two se
    - **Item**: Placed at `{ x, y, w, h }` with `kind: "button"` (label, icon, color, `style: "tint" | "solid" | "outline" | "ios"`, `action`) or `kind: "widget"` (`clock`, `cpu`, `memory`, `gpu`, `network`, `uptime`, `nowplaying`, `weather`, `value`, `notifications`, `onair`).
    - **Actions**: `open`, `hotkey`, `type`, `shell`, `media`, `volume`, `page`, `lock`, `screenshot`, `macro`, `sound`, `sound-stop`, `onair`, `mic`, `camera`.
 5. **Windows Platform Strategy (`src/platform/win32/*`)**:
-   - Nookdeck uses Bun's `bun:ffi` (`user32.dll` `SendInput` / `GetLastInputInfo`) plus a persistent PowerShell 5.1 helper (`helper.ps1`) for Windows GSMTC (Now Playing + artwork), Core Audio volume, installed app discovery/icon extraction, and top processes.
-   - **Adaptation for this PC**: Using **Node.js + TypeScript** with `node:http` + `ws` and a **single persistent PowerShell 5.1 helper using C# `Add-Type` P/Invoke** provides `SendInput`, `LockWorkStation`, `GetLastInputInfo`, Core Audio volume, GSMTC Now Playing, and app icons with **zero native C++ compilation** and **zero extra runtimes**.
+   - **Node.js + TypeScript** with `node:http` + `ws`, plus **persistent PowerShell 5.1 helpers using C# `Add-Type` P/Invoke**, provide `SendInput`, `LockWorkStation`, `GetLastInputInfo`, Core Audio volume, GSMTC Now Playing, and app icons with **zero native C++ compilation** and **zero extra runtimes**.
 
 ---
 
 ## 2. Implementation Plan (`d:\Deck`)
 
 ### Scope & Strategy
-Build a personal version (**Deck**) — nookdeck is MIT-licensed, so reusing snippets is allowed with attribution kept in `LICENSE`/`NOTICE` — optimized for Windows 10/11 first (with a clean `Platform` interface so macOS/Linux can be added later). Skip unnecessary bloat for v1 (5-language i18n, native Swift/Go tray wrappers, Android APK, public plugin store) while keeping the architecture modular so any of them can be added cleanly.
+Build **Deck** optimized for Windows 10/11 first (with a clean `Platform` interface so macOS/Linux can be added later). Skip unnecessary bloat for v1 (5-language i18n, native Swift/Go tray wrappers, Android APK, public plugin store) while keeping the architecture modular so any of them can be added cleanly.
 
 ### Target Directory Structure
 ```text
