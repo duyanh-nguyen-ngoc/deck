@@ -1,8 +1,8 @@
 # STATUS.md — Project Progress & Handoff Ledger
 
-- **Current Phase**: Phase 4 — Phone Touch Panel (Preact + Legacy Vite) (Complete — awaiting review checkpoint)
-- **Active Branch**: `phase-4`
-- **Next Task**: Phase 4 review checkpoint — results presented; wait for approval to merge `phase-4` → `main`, push `main`, and start Phase 5.
+- **Current Phase**: Phase 5 — Desktop Management UI (React 19 + Tailwind v4) — In Progress
+- **Active Branch**: `phase-5`
+- **Next Task**: [`tasks/16-manage-grid-editor-and-device-frame.md`](tasks/16-manage-grid-editor-and-device-frame.md) — `in_progress`
 
 ---
 
@@ -24,8 +24,8 @@
 | 12 | Phase 4 | [Deck App Shell, Legacy Vite & WS Client](tasks/12-deck-vite-legacy-and-ws-client.md) | `phase-4` | `done` | `feat(deck): scaffold legacy Vite app and WS frame reducer` | TDD for client chunk assembly, Safari 12+ build |
 | 13 | Phase 4 | [Deck Pairing, Grid, Tiles & NoSleep](tasks/13-deck-pairing-grid-tiles-and-nosleep.md) | `phase-4` | `done` | `feat(deck): add pairing screen, swipeable grid, tiles, and keep-awake` | PIN screen, `?pin=`, 4 tile styles, silent video keep-awake |
 | 14 | Phase 4 | [Deck Widgets & Process Sheet](tasks/14-deck-widgets-and-process-sheet.md) | `phase-4` | `done` | `feat(deck): add widgets, process sheet, and serve built deck from agent` | Clock, Metric, NowPlaying, Weather, Value + 320×568 smoke test |
-| 15 | Phase 5 | [Manage Shell, API Client & Pairing/Webhooks](tasks/15-manage-shell-api-and-pairing-devices.md) | `phase-5` | `pending` | — | React 19 + Tailwind v4, `x-deck: 1`, QR/PIN, devices, webhooks |
-| 16 | Phase 5 | [Manage Grid Editor & Device Frame](tasks/16-manage-grid-editor-and-device-frame.md) | `phase-5` | `pending` | — | Drag/resize, phone frames, page CRUD, Undo, Save → WS |
+| 15 | Phase 5 | [Manage Shell, API Client & Pairing/Webhooks](tasks/15-manage-shell-api-and-pairing-devices.md) | `phase-5` | `done` | `feat(manage): scaffold React 19 shell, authenticated API, pairing and webhooks` | React 19 + Tailwind v4, `x-deck: 1`, QR/PIN, devices, webhooks |
+| 16 | Phase 5 | [Manage Grid Editor & Device Frame](tasks/16-manage-grid-editor-and-device-frame.md) | `phase-5` | `in_progress` | — | Drag/resize, phone frames, page CRUD, Undo, Save → WS |
 | 17 | Phase 5 | [Manage Tile Inspector & Theme Editor](tasks/17-manage-tile-inspector-and-theme-editor.md) | `phase-5` | `pending` | — | Hotkey recorder, app picker, presets + Phase 5 E2E smoke test |
 | 18 | Phase 6 | [CLI Doctor & Task Scheduler Autostart](tasks/18-cli-doctor-and-autostart.md) | `phase-6` | `pending` | — | Firewall/network/helper checks + interactive logon task |
 

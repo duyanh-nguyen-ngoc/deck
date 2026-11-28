@@ -52,11 +52,12 @@ if (args.includes('--help') || args.includes('-h')) {
     } else {
       const platform = await createPlatform()
       const deckRoot = fileURLToPath(new URL('../../deck/dist/', import.meta.url))
+      const manageRoot = fileURLToPath(new URL('../../manage/dist/', import.meta.url))
       const agent = await createAgent({
         port,
         platform,
         disposePlatformOnClose: true,
-        staticRoots: { deck: deckRoot },
+        staticRoots: { deck: deckRoot, manage: manageRoot },
       })
       const pin = agent.pairing.getPin()
       const urls = phoneUrls(port, pin)
