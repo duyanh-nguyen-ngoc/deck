@@ -2,7 +2,7 @@
 
 - **Current Phase**: Phase 7 — Plugin System — In Progress
 - **Active Branch**: `phase-7`
-- **Next Task**: [`tasks/23-plugin-code-host-rpc.md`](tasks/23-plugin-code-host-rpc.md) — `in_progress`
+- **Next Task**: [`tasks/24-plugin-ui-renderers-and-manage-tab.md`](tasks/24-plugin-ui-renderers-and-manage-tab.md) — `in_progress`
 
 ---
 
@@ -30,8 +30,8 @@
 | 18 | Phase 6 | [CLI Doctor & Task Scheduler Autostart](tasks/18-cli-doctor-and-autostart.md) | `phase-6` | `done` | `feat(agent): add read-only doctor command and interactive autostart scripts` | Firewall/network/helper checks + interactive logon task |
 | 21 | Phase 7 | [Plugin Schema & Manifest Validator](tasks/21-plugin-schema-and-manifest.md) | `phase-7` | `done` | `feat(shared): add plugin schema, safe renderers, and manifest validator` | TDD: plugin schema, 8 safe renderers, `deck.json`/`nookdeck.json` parser |
 | 22 | Phase 7 | [Plugin Store, No-Code Runtime & APIs](tasks/22-plugin-store-and-nocode-runtime.md) | `phase-7` | `done` | `feat(agent): add plugin store, permissions, no-code runtime, and APIs` | TDD: local/GitHub install, host allowlist, `/api/plugins*` |
-| 23 | Phase 7 | [Isolated Code-Plugin Host (RPC)](tasks/23-plugin-code-host-rpc.md) | `phase-7` | `in_progress` | — | TDD: child process NDJSON RPC, scoped storage, logs, `plugin-card-action` |
-| 24 | Phase 7 | [Phone Plugin Renderers & Manage Tab](tasks/24-plugin-ui-renderers-and-manage-tab.md) | `phase-7` | `pending` | — | 8 renderers in `apps/deck`, Plugins tab in `apps/manage` + E2E smoke test |
+| 23 | Phase 7 | [Isolated Code-Plugin Host (RPC)](tasks/23-plugin-code-host-rpc.md) | `phase-7` | `done` | `feat(agent): add isolated plugin host with permission-checked NDJSON RPC` | TDD: child process NDJSON RPC, scoped storage, logs, `plugin-card-action` |
+| 24 | Phase 7 | [Phone Plugin Renderers & Manage Tab](tasks/24-plugin-ui-renderers-and-manage-tab.md) | `phase-7` | `in_progress` | — | 8 renderers in `apps/deck`, Plugins tab in `apps/manage` + E2E smoke test |
 | 25 | Phase 8 | [Windows System Tray App (`Deck.exe`)](tasks/25-windows-tray-app-and-shortcut.md) | `phase-8` | `pending` | — | Windowless `csc.exe` tray app, Job Object cleanup, Start Menu shortcut |
 
 ---

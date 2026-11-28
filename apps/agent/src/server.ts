@@ -8,6 +8,7 @@
  * an inline shell command.
  */
 
+import { randomUUID } from 'node:crypto'
 import { promises as fs } from 'node:fs'
 import * as http from 'node:http'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -183,7 +184,23 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
   const platform = options.platform ?? createNullPlatform()
   const actionRunner = ActionRunner(platform)
   const pluginStore = new PluginStore(dataDir)
-  const pluginRuntime = PluginRuntime({ store: pluginStore, actionRunner })
+  const pluginRuntime = PluginRuntime({
+    store: pluginStore,
+    actionRunner,
+    dataDir,
+    onNotification: (title, body, level) => {
+      broadcast({
+        type: 'notify',
+        notification: {
+          id: randomUUID(),
+          title,
+          body,
+          level: level === 'warn' || level === 'error' ? level : 'info',
+          at: Date.now(),
+        },
+      })
+    },
+  })
   const weather = WeatherService()
   const wss = new WebSocketServer({ noServer: true })
 
@@ -569,6 +586,26 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
         return
       }
 
+      const pluginControlMatch = /^\/api\/plugins\/([^/]+)\/(logs|restart|stop)$/.exec(pathname)
+      if (pluginControlMatch !== null) {
+        const id = decodeURIComponent(pluginControlMatch[1] ?? '')
+        const operation = pluginControlMatch[2]
+
+        if (operation === 'logs' && method === 'GET') {
+          sendJson(response, 200, { lines: pluginRuntime.getHost(id)?.logs() ?? [] })
+          return
+        }
+        if (operation === 'restart' && method === 'POST') {
+          sendJson(response, 200, { restarted: await pluginRuntime.restartHost(id) })
+          void refreshPlugins()
+          return
+        }
+        if (operation === 'stop' && method === 'POST') {
+          sendJson(response, 200, { stopped: await pluginRuntime.stopHost(id) })
+          return
+        }
+      }
+
       const pluginActionMatch = /^\/api\/plugins\/([^/]+)\/(grant|enabled|settings)$/.exec(pathname)
       if (pluginActionMatch !== null) {
         const id = decodeURIComponent(pluginActionMatch[1] ?? '')
@@ -728,6 +765,30 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
             client.send(JSON.stringify({ type: 'processes', processes } satisfies ServerMessage))
           }
         })
+        return
+      }
+
+      if (message.type === 'plugin-card-action') {
+        const page = currentLayout.pages.find((candidate) => candidate.id === message.pageId)
+        const item = page?.items.find((candidate) => candidate.id === message.itemId)
+        if (
+          item === undefined ||
+          item.kind !== 'widget' ||
+          item.widget !== 'plugin' ||
+          item.plugin === undefined
+        ) {
+          return
+        }
+
+        void pluginRuntime
+          .cardAction(item.plugin.id, message.action, message.args)
+          .then(async () => {
+            const items = await pluginRuntime.refresh(currentLayout)
+            if (client.readyState === WebSocket.OPEN) {
+              client.send(JSON.stringify({ type: 'plugin', items } satisfies ServerMessage))
+            }
+          })
+          .catch((error) => log(`[deck] plugin card action failed: ${(error as Error).message}`))
       }
     })
   })
@@ -758,6 +819,7 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
 
     for (const timer of backgroundTimers) clearInterval(timer)
     await stats.stop()
+    await pluginRuntime.dispose()
 
     for (const client of wss.clients) client.terminate()
     await new Promise<void>((resolve) => wss.close(() => resolve()))

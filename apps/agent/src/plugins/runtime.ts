@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Declarative (no-code) plugin runtime.
  *
  * Every widget/action is gated by an explicit user permission grant. Fetch
@@ -8,7 +8,10 @@
 
 import type { Action, Layout, PluginPayload, PluginSettingsValue } from '@deck/shared'
 
+import { getDataDir } from '../config.ts'
 import { PermissionError, assertPermission, hostAllowed } from './permissions.ts'
+import { PluginHost } from './host.ts'
+import type { PluginState } from './store.ts'
 import type { PluginStore } from './store.ts'
 
 export type FetchResponseLike = {
@@ -27,6 +30,8 @@ export type RuntimeOptions = {
   fetchFn?: FetchLike
   runCommand?: (command: string) => Promise<string>
   actionRunner?: { run(action: Action): Promise<void> }
+  dataDir?: string
+  onNotification?(title: string, body?: string, level?: string): void
 }
 
 type Settings = Record<string, PluginSettingsValue>
@@ -70,6 +75,39 @@ export function PluginRuntime(options: RuntimeOptions) {
   const fetchFn: FetchLike =
     options.fetchFn ??
     ((url, init) => fetch(url, init) as Promise<FetchResponseLike>)
+
+  const hosts = new Map<string, PluginHost>()
+
+  function getHostForState(state: PluginState): PluginHost | null {
+    if (state.manifest.main === null) return null
+    const existing = hosts.get(state.id)
+    if (existing !== null && existing !== undefined) return existing
+
+    const host = new PluginHost({
+      pluginId: state.id,
+      pluginDir: options.store.pluginDir(state.id),
+      main: state.manifest.main,
+      dataDir: options.dataDir ?? getDataDir(),
+      granted: state.granted,
+      onNotification: options.onNotification,
+    })
+    hosts.set(state.id, host)
+    return host
+  }
+
+  async function hostCall(
+    state: PluginState,
+    method: 'provide' | 'action' | 'card',
+    params: Record<string, unknown>,
+  ): Promise<unknown> {
+    const host = getHostForState(state)
+    if (host === null) throw new Error('Code plugin host unavailable')
+    if (!host.running) {
+      host.start()
+      await host.ready()
+    }
+    return host.call(method, params)
+  }
 
   async function refresh(layout: Layout): Promise<Record<string, PluginPayload>> {
     const items: Record<string, PluginPayload> = {}
@@ -119,7 +157,17 @@ export function PluginRuntime(options: RuntimeOptions) {
             continue
           }
 
-          items[item.id] = { error: 'Code plugin host unavailable' }
+          try {
+            const data = await hostCall(state, 'provide', {
+              widgetId: definition.id,
+              settings,
+            })
+            items[item.id] = { render: definition.render, data }
+          } catch (error) {
+            items[item.id] = {
+              error: error instanceof PermissionError ? error.message : 'Plugin stopped',
+            }
+          }
         } catch (error) {
           items[item.id] = {
             error: error instanceof PermissionError ? error.message : 'Source failed',
@@ -166,10 +214,51 @@ export function PluginRuntime(options: RuntimeOptions) {
       return
     }
 
-    throw new Error('Code plugin host unavailable')
+    if (run.agent === true) {
+      await hostCall(state, 'action', { actionId: definition.id, settings })
+      return
+    }
+
+    throw new Error('Unknown plugin action runtime')
   }
 
-  return { refresh, runAction }
+  async function cardAction(
+    pluginId: string,
+    action: string,
+    args: Record<string, string | number | boolean> | undefined,
+  ): Promise<unknown> {
+    const state = await options.store.get(pluginId)
+    if (state === null || !state.enabled || state.granted === null) {
+      throw new PermissionError('Permission not granted')
+    }
+    return hostCall(state, 'card', { action, args: args ?? {} })
+  }
+
+  function getHost(id: string): PluginHost | null {
+    return hosts.get(id) ?? null
+  }
+
+  async function restartHost(id: string): Promise<boolean> {
+    const host = hosts.get(id)
+    if (host === null || host === undefined) return false
+    await host.restart()
+    return true
+  }
+
+  async function stopHost(id: string): Promise<boolean> {
+    const host = hosts.get(id)
+    if (host === null || host === undefined) return false
+    await host.stop()
+    return true
+  }
+
+  async function dispose(): Promise<void> {
+    for (const host of hosts.values()) await host.stop()
+    hosts.clear()
+  }
+
+  return { refresh, runAction, cardAction, getHost, restartHost, stopHost, dispose }
 }
 
 export type PluginRuntimeInstance = ReturnType<typeof PluginRuntime>
+
