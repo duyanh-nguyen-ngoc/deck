@@ -2,7 +2,7 @@
 
 - **Current Phase**: Phase 1 — Monorepo Scaffold & Shared Core (Complete — awaiting review checkpoint)
 - **Active Branch**: `phase-1`
-- **Next Task**: Phase 1 review checkpoint — present results and wait for approval to merge `phase-1` → `main` and start Phase 2.
+- **Next Task**: [`tasks/05-security-guards-and-ratelimit.md`](tasks/05-security-guards-and-ratelimit.md) — `in_progress`
 
 ---
 
@@ -13,8 +13,8 @@
 | 01 | Phase 1 | [Monorepo Scaffold & Tooling](tasks/01-monorepo-scaffold.md) | `phase-1` | `done` | `chore(repo): scaffold npm workspaces with TypeScript 7 and Vitest` | npm workspaces, tsconfig, Vitest, MIT notices |
 | 02 | Phase 1 | [Shared Schema & WS Chunked Framing](tasks/02-shared-schema-and-frames.md) | `phase-1` | `done` | `feat(shared): add schema types, client guards, and 256 KB ws framing` | TDD: types, `itemId`-only action refs, 256 KB chunker |
 | 03 | Phase 1 | [Shared Grid Math & Default Layout](tasks/03-shared-grid-and-default-layout.md) | `phase-1` | `done` | `feat(shared): add grid math, layout validation, and default deck` | TDD: bounds, overlap, auto-place, reflow, Phase 1 review |
-| 04 | Phase 2 | [Config Store & Undo History](tasks/04-config-store-and-undo.md) | `phase-2` | `pending` | — | TDD: `~/.deck/` atomic JSON, 20-snapshot undo |
-| 05 | Phase 2 | [Security Guards & PIN Rate Limiter](tasks/05-security-guards-and-ratelimit.md) | `phase-2` | `pending` | — | TDD: localhost CSRF/Host/Origin, WS Origin, 5/min 429 |
+| 04 | Phase 2 | [Config Store & Undo History](tasks/04-config-store-and-undo.md) | `phase-2` | `done` | `feat(agent): add atomic config store with undo history` | TDD: `~/.deck/` atomic JSON, 20-snapshot undo |
+| 05 | Phase 2 | [Security Guards & PIN Rate Limiter](tasks/05-security-guards-and-ratelimit.md) | `phase-2` | `in_progress` | — | TDD: localhost CSRF/Host/Origin, WS Origin, 5/min 429 |
 | 06 | Phase 2 | [Pairing Auth & LAN Discovery](tasks/06-pairing-and-lan-discovery.md) | `phase-2` | `pending` | — | TDD: 6-digit PIN, SHA-256 cookies, LAN IPv4 + QR |
 | 07 | Phase 2 | [HTTP/WS Server, Webhooks & CLI](tasks/07-http-ws-server-and-webhooks.md) | `phase-2` | `pending` | — | TDD + Phase 2 live smoke test |
 | 08 | Phase 3 | [Platform Interface, Keys & Action Runner](tasks/08-platform-interface-and-action-runner.md) | `phase-3` | `pending` | — | TDD: `Platform`, Win32 VK map, macro runner |
