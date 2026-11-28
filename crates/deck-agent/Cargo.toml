@@ -1,0 +1,8 @@
+[package]
+name = "deck-agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+deck-core = { path = "../deck-core" }

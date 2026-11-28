@@ -1,8 +1,8 @@
 # STATUS.md — Project Progress & Handoff Ledger
 
-- **Current Phase**: Phase 8 — Native Windows System Tray App (Complete — awaiting review checkpoint)
-- **Active Branch**: `phase-8`
-- **Next Task**: Phase 8 review checkpoint — results presented; wait for approval to merge `phase-8` → `main`.
+- **Current Phase**: Rust Rewrite (`rust-v2`) — In Progress
+- **Active Branch**: `rust-v2`
+- **Next Task**: `tasks/rust/01-cargo-workspace-core-and-security.md` — `in_progress`
 
 ---
 
@@ -33,6 +33,18 @@
 | 23 | Phase 7 | [Isolated Code-Plugin Host (RPC)](tasks/23-plugin-code-host-rpc.md) | `phase-7` | `done` | `feat(agent): add isolated plugin host with permission-checked NDJSON RPC` | TDD: child process NDJSON RPC, scoped storage, logs, `plugin-card-action` |
 | 24 | Phase 7 | [Phone Plugin Renderers & Manage Tab](tasks/24-plugin-ui-renderers-and-manage-tab.md) | `phase-7` | `done` | `feat(ui): add safe plugin renderers and management plugins tab` | 8 renderers in `apps/deck`, Plugins tab in `apps/manage` + E2E smoke test |
 | 25 | Phase 8 | [Windows System Tray App (`Deck.exe`)](tasks/25-windows-tray-app-and-shortcut.md) | `phase-8` | `done` | `feat(tray): add windowless Deck.exe system tray app and build scripts` | Windowless `csc.exe` tray app, Job Object cleanup, Start Menu shortcut |
+
+---
+
+## Rust Rewrite (`rust-v2`)
+
+| ID | Task | Branch | Status | Notes |
+|---|---|---|---|---|
+| rust-01 | [Cargo Workspace, Core, Security](tasks/rust/01-cargo-workspace-core-and-security.md) | `rust-v2` | `done` | `feat(rust): add cargo workspace and pure core security modules` | schema/grid/framing/guard/pairing/ratelimit/config/webhooks |
+| rust-02 | [Axum Server & Embedded UI](tasks/rust/02-axum-server-webhooks-and-embedded-ui.md) | `rust-v2` | `in_progress` | HTTP/WS parity, rust-embed, weather |
+| rust-03 | [Native Win32 Platform & Telemetry](tasks/rust/03-native-windows-platform-and-telemetry.md) | `rust-v2` | `pending` | SendInput/COM/WinRT, sysinfo, action runner |
+| rust-04 | [Tray, Doctor & Release Binary](tasks/rust/04-system-tray-doctor-and-release-binary.md) | `rust-v2` | `pending` | windowless tray, CLI, install script |
+| rust-05 | [Rust Plugin Runtime](tasks/rust/05-rust-plugin-runtime.md) | `rust-v2` | `pending` | manifest, permissions, store, RPC host |
 
 ---
 

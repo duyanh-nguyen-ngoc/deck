@@ -1,0 +1,8 @@
+# This machine has rustc/cargo MSVC but no Visual C++ linker installed.
+# Use the winget-installed WinLibs MinGW toolchain with the GNU target instead.
+[build]
+target = "x86_64-pc-windows-gnu"
+
+[target.x86_64-pc-windows-gnu]
+linker = "x86_64-w64-mingw32-gcc.exe"
+ar = "x86_64-w64-mingw32-gcc-ar.exe"
