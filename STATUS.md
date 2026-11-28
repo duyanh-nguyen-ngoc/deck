@@ -2,7 +2,7 @@
 
 - **Current Phase**: Phase 1 — Monorepo Scaffold & Shared Core (Complete — awaiting review checkpoint)
 - **Active Branch**: `phase-1`
-- **Next Task**: [`tasks/06-pairing-and-lan-discovery.md`](tasks/06-pairing-and-lan-discovery.md) — `in_progress`
+- **Next Task**: [`tasks/07-http-ws-server-and-webhooks.md`](tasks/07-http-ws-server-and-webhooks.md) — `in_progress`
 
 ---
 
@@ -15,8 +15,8 @@
 | 03 | Phase 1 | [Shared Grid Math & Default Layout](tasks/03-shared-grid-and-default-layout.md) | `phase-1` | `done` | `feat(shared): add grid math, layout validation, and default deck` | TDD: bounds, overlap, auto-place, reflow, Phase 1 review |
 | 04 | Phase 2 | [Config Store & Undo History](tasks/04-config-store-and-undo.md) | `phase-2` | `done` | `feat(agent): add atomic config store with undo history` | TDD: `~/.deck/` atomic JSON, 20-snapshot undo |
 | 05 | Phase 2 | [Security Guards & PIN Rate Limiter](tasks/05-security-guards-and-ratelimit.md) | `phase-2` | `done` | `feat(agent): add localhost CSRF guards and PIN rate limiter` | TDD: localhost CSRF/Host/Origin, WS Origin, 5/min 429 |
-| 06 | Phase 2 | [Pairing Auth & LAN Discovery](tasks/06-pairing-and-lan-discovery.md) | `phase-2` | `in_progress` | — | TDD: 6-digit PIN, SHA-256 cookies, LAN IPv4 + QR |
-| 07 | Phase 2 | [HTTP/WS Server, Webhooks & CLI](tasks/07-http-ws-server-and-webhooks.md) | `phase-2` | `pending` | — | TDD + Phase 2 live smoke test |
+| 06 | Phase 2 | [Pairing Auth & LAN Discovery](tasks/06-pairing-and-lan-discovery.md) | `phase-2` | `done` | `feat(agent): add PIN pairing, hashed cookies, and LAN discovery` | TDD: 6-digit PIN, SHA-256 cookies, LAN IPv4 + QR |
+| 07 | Phase 2 | [HTTP/WS Server, Webhooks & CLI](tasks/07-http-ws-server-and-webhooks.md) | `phase-2` | `in_progress` | — | TDD + Phase 2 live smoke test |
 | 08 | Phase 3 | [Platform Interface, Keys & Action Runner](tasks/08-platform-interface-and-action-runner.md) | `phase-3` | `pending` | — | TDD: `Platform`, Win32 VK map, macro runner |
 | 09 | Phase 3 | [Win32 `native.cs` & Input/Audio Helper](tasks/09-win32-native-cs-and-input-helper.md) | `phase-3` | `pending` | — | Cached DLL, UTF-8 NDJSON, `SendInput`, Lock, CoreAudio |
 | 10 | Phase 3 | [Win32 Media Helper (GSMTC, Apps, Net)](tasks/10-win32-media-helper-gsmtc-apps-net.md) | `phase-3` | `pending` | — | `RunspacePool`, GSMTC `AsTask`, `.lnk` icons, procs, net |
