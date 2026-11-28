@@ -2,7 +2,7 @@
 
 - **Current Phase**: Phase 4 — Phone Touch Panel (Preact + Legacy Vite) — In Progress
 - **Active Branch**: `phase-4`
-- **Next Task**: [`tasks/13-deck-pairing-grid-tiles-and-nosleep.md`](tasks/13-deck-pairing-grid-tiles-and-nosleep.md) — `in_progress`
+- **Next Task**: [`tasks/14-deck-widgets-and-process-sheet.md`](tasks/14-deck-widgets-and-process-sheet.md) — `in_progress`
 
 ---
 
@@ -22,8 +22,8 @@
 | 10 | Phase 3 | [Win32 Media Helper (GSMTC, Apps, Net)](tasks/10-win32-media-helper-gsmtc-apps-net.md) | `phase-3` | `done` | `feat(win32): add media helper and Windows platform adapter` | `RunspacePool`, GSMTC `AsTask`, `.lnk` icons, procs, net |
 | 11 | Phase 3 | [Stats, GPU & Weather Services](tasks/11-stats-gpu-and-weather-services.md) | `phase-3` | `done` | `feat(agent): add stats/weather services and wire platform into server` | TDD + Phase 3 live Windows smoke test |
 | 12 | Phase 4 | [Deck App Shell, Legacy Vite & WS Client](tasks/12-deck-vite-legacy-and-ws-client.md) | `phase-4` | `done` | `feat(deck): scaffold legacy Vite app and WS frame reducer` | TDD for client chunk assembly, Safari 12+ build |
-| 13 | Phase 4 | [Deck Pairing, Grid, Tiles & NoSleep](tasks/13-deck-pairing-grid-tiles-and-nosleep.md) | `phase-4` | `in_progress` | — | PIN screen, `?pin=`, 4 tile styles, silent video keep-awake |
-| 14 | Phase 4 | [Deck Widgets & Process Sheet](tasks/14-deck-widgets-and-process-sheet.md) | `phase-4` | `pending` | — | Clock, Metric, NowPlaying, Weather, Value + 320×568 smoke test |
+| 13 | Phase 4 | [Deck Pairing, Grid, Tiles & NoSleep](tasks/13-deck-pairing-grid-tiles-and-nosleep.md) | `phase-4` | `done` | `feat(deck): add pairing screen, swipeable grid, tiles, and keep-awake` | PIN screen, `?pin=`, 4 tile styles, silent video keep-awake |
+| 14 | Phase 4 | [Deck Widgets & Process Sheet](tasks/14-deck-widgets-and-process-sheet.md) | `phase-4` | `in_progress` | — | Clock, Metric, NowPlaying, Weather, Value + 320×568 smoke test |
 | 15 | Phase 5 | [Manage Shell, API Client & Pairing/Webhooks](tasks/15-manage-shell-api-and-pairing-devices.md) | `phase-5` | `pending` | — | React 19 + Tailwind v4, `x-deck: 1`, QR/PIN, devices, webhooks |
 | 16 | Phase 5 | [Manage Grid Editor & Device Frame](tasks/16-manage-grid-editor-and-device-frame.md) | `phase-5` | `pending` | — | Drag/resize, phone frames, page CRUD, Undo, Save → WS |
 | 17 | Phase 5 | [Manage Tile Inspector & Theme Editor](tasks/17-manage-tile-inspector-and-theme-editor.md) | `phase-5` | `pending` | — | Hotkey recorder, app picker, presets + Phase 5 E2E smoke test |
