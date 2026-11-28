@@ -5,6 +5,7 @@
 
 export * from './schema.ts'
 export * from './ws-frames.ts'
+export * from './grid.ts'
 
 /** Human readable product name. */
 export const APP_NAME = 'Deck'
