@@ -24,6 +24,7 @@ export function App(): JSX.Element {
   const [layout, setLayout] = useState<Layout | null>(null)
   const [dirty, setDirty] = useState(false)
   const [status, setStatus] = useState('')
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null)
 
   useEffect(() => {
     void api.getHello().then(setHello).catch((cause: Error) => setStatus(cause.message))
@@ -87,7 +88,9 @@ export function App(): JSX.Element {
         <div className="flex-1 overflow-auto p-6">
           {status.length > 0 && <p className="text-xs muted mb-4">{status}</p>}
           {layout === null && <p className="text-sm muted">Loading layoutâ€¦</p>}
-          {layout !== null && tab === 'layout' && <GridEditor layout={layout} onChange={changeLayout} />}
+          {layout !== null && tab === 'layout' && (
+            <GridEditor layout={layout} onChange={changeLayout} selectedItemId={selectedItemId} onSelect={setSelectedItemId} />
+          )}
           {layout !== null && tab === 'theme' && <ThemeEditor layout={layout} onChange={changeLayout} />}
           {tab === 'devices' && (
             <PairingModal
