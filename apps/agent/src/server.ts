@@ -528,7 +528,8 @@ export async function createAgent(options: AgentOptions = {}): Promise<AgentServ
       }
 
       if (pathname === '/manage' || pathname.startsWith('/manage/')) {
-        if (await serveStatic(options.staticRoots?.manage, pathname, response)) return
+        const staticPath = pathname === '/manage' ? '/index.html' : pathname.slice('/manage'.length)
+        if (await serveStatic(options.staticRoots?.manage, staticPath, response)) return
         sendText(response, 200, MANAGE_PLACEHOLDER, 'text/html; charset=utf-8')
         return
       }

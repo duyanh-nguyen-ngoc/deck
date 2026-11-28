@@ -13,10 +13,10 @@
     "apps/*"
   ],
   "scripts": {
-    "typecheck": "tsc -p packages/shared/tsconfig.json && tsc -p apps/agent/tsconfig.json && tsc -p apps/deck/tsconfig.json && tsc -p tsconfig.json",
+    "typecheck": "tsc -p packages/shared/tsconfig.json && tsc -p apps/agent/tsconfig.json && tsc -p apps/deck/tsconfig.json && tsc -p apps/manage/tsconfig.json && tsc -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build": "npm run build -w @deck/shared && npm run build -w @deck/agent && npm run build -w @deck/deck",
+    "build": "npm run build -w @deck/shared && npm run build -w @deck/agent && npm run build -w @deck/deck && npm run build -w @deck/manage",
     "dev": "node apps/agent/src/index.ts"
   },
   "devDependencies": {
