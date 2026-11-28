@@ -86,6 +86,8 @@ export type StatsServiceOptions = {
   gpu?: boolean
   onSample?: (stats: SystemStats) => void
   spawnProcess?: typeof spawn
+  /** Injectable for deterministic tests; defaults to `os.cpus`. */
+  cpus?: () => CpuInfo[]
 }
 
 export type StatsService = {
@@ -109,7 +111,8 @@ export function StatsService(options: StatsServiceOptions): StatsService {
   const rxHistory = new RingBuffer<number>(MAX_SAMPLES)
   const txHistory = new RingBuffer<number>(MAX_SAMPLES)
 
-  let previousCpu = os.cpus()
+  const readCpus = options.cpus ?? os.cpus
+  let previousCpu = readCpus()
   let previousNet: { rxBytes: number; txBytes: number } | null = null
   let previousAt = Date.now()
   let gpu: SystemStats['gpu'] = null
@@ -128,7 +131,7 @@ export function StatsService(options: StatsServiceOptions): StatsService {
 
   async function sample(): Promise<void> {
     const now = Date.now()
-    const currentCpu = os.cpus()
+    const currentCpu = readCpus()
     const total = os.totalmem()
     const used = total - os.freemem()
     const elapsedSec = Math.max(0.001, (now - previousAt) / 1000)
@@ -143,11 +146,11 @@ export function StatsService(options: StatsServiceOptions): StatsService {
         ? computeNetworkRate(currentNet.txBytes, previousNet.txBytes, elapsedSec)
         : 0
 
+    // The delta must be computed before replacing the previous snapshot.
+    const percent = computeCpuPercent(previousCpu, currentCpu)
     previousCpu = currentCpu
     previousNet = currentNet
     previousAt = now
-
-    const percent = computeCpuPercent(cpuSnapshot(), currentCpu)
 
     cpuHistory.push(percent)
     memoryHistory.push(total > 0 ? (used / total) * 100 : 0)
@@ -164,11 +167,6 @@ export function StatsService(options: StatsServiceOptions): StatsService {
       history: history(),
     }
     options.onSample?.(last)
-  }
-
-  // Keep a private snapshot for the delta instead of reusing the global one.
-  function cpuSnapshot(): CpuInfo[] {
-    return previousCpu
   }
 
   function startGpu(): void {

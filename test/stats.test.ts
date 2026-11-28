@@ -5,9 +5,11 @@ import type { CpuInfo } from 'node:os'
 import {
   RingBuffer,
   SAMPLE_INTERVAL_MS,
+  StatsService,
   computeCpuPercent,
   computeNetworkRate,
 } from '../apps/agent/src/stats.ts'
+import { createNullPlatform } from '../apps/agent/src/platform/index.ts'
 
 function cpu(user: number, sys: number, idle: number): CpuInfo {
   return {
@@ -47,6 +49,28 @@ describe('computeNetworkRate', () => {
 
   it('returns bytes per second', () => {
     expect(computeNetworkRate(1_000_000, 900_000, 2)).toBe(50_000)
+  })
+})
+
+describe('StatsService.sample', () => {
+  it('computes CPU utilization from the previous snapshot, not the current one', async () => {
+    const first = [cpu(100, 50, 850)]
+    const second = [cpu(200, 100, 900)]
+    const snapshots = [first, second, second, second]
+    const service = StatsService({
+      platform: createNullPlatform(),
+      cpus: () => snapshots.shift() ?? second,
+      intervalMs: 60_000,
+    })
+
+    service.start()
+    const deadline = Date.now() + 2000
+    while (service.latest() === null && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 5))
+    }
+
+    expect(service.latest()?.cpu).toBe(75)
+    await service.stop()
   })
 })
 
