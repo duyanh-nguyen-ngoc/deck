@@ -41,8 +41,8 @@
 | ID | Task | Branch | Status | Notes |
 |---|---|---|---|---|
 | rust-01 | [Cargo Workspace, Core, Security](tasks/rust/01-cargo-workspace-core-and-security.md) | `rust-v2` | `done` | `feat(rust): add cargo workspace and pure core security modules` | schema/grid/framing/guard/pairing/ratelimit/config/webhooks |
-| rust-02 | [Axum Server & Embedded UI](tasks/rust/02-axum-server-webhooks-and-embedded-ui.md) | `rust-v2` | `in_progress` | HTTP/WS parity, rust-embed, weather |
-| rust-03 | [Native Win32 Platform & Telemetry](tasks/rust/03-native-windows-platform-and-telemetry.md) | `rust-v2` | `pending` | SendInput/COM/WinRT, sysinfo, action runner |
+| rust-02 | [Axum Server & Embedded UI](tasks/rust/02-axum-server-webhooks-and-embedded-ui.md) | `rust-v2` | `done` | `feat(rust): add axum server with embedded UIs and WS parity` | HTTP/WS parity, rust-embed, weather |
+| rust-03 | [Native Win32 Platform & Telemetry](tasks/rust/03-native-windows-platform-and-telemetry.md) | `rust-v2` | `in_progress` | SendInput/COM/WinRT, sysinfo, action runner |
 | rust-04 | [Tray, Doctor & Release Binary](tasks/rust/04-system-tray-doctor-and-release-binary.md) | `rust-v2` | `pending` | windowless tray, CLI, install script |
 | rust-05 | [Rust Plugin Runtime](tasks/rust/05-rust-plugin-runtime.md) | `rust-v2` | `pending` | manifest, permissions, store, RPC host |
 
