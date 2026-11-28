@@ -23,6 +23,7 @@
   - Phase 4 → `phase-4`
   - Phase 5 → `phase-5`
   - Phase 6 → `phase-6`
+  - Phase 7 → `phase-7`
 - **One atomic commit per completed task**:
   - Only commit when the task passes **all** verification gates (`npm run typecheck` + `npm test` + any task-specific build/smoke check).
   - Include the `STATUS.md` update (`done` + short commit note) in the same commit or immediately commit `STATUS.md` with it.
@@ -75,6 +76,10 @@
      1. **Input helper** (`SendInput`, `KEYEVENTF_UNICODE`, `LockWorkStation`, `GetLastInputInfo`, CoreAudio volume/mute) — fast inline calls.
      2. **Media helper** (GSMTC WinRT `AsTask` with timeouts + artwork cache, Start Menu `.lnk` + PNG icon extraction, top processes, network counters) — uses `RunspacePool` + request `id` correlation so slow WinRT calls never block keypresses.
    - Compile `native.cs` once to `~/.deck/cache/native-<hash>.dll` via `Add-Type -OutputAssembly` and load via `Add-Type -Path` on subsequent starts.
+9. **Plugin Isolation & Permission Enforcement**:
+   - Zero untrusted HTML or JS ever runs on the phone: plugins only emit structured JSON for the 8 safe renderers (`stat`, `gauge`, `text`, `list`, `chart`, `image`, `status`, `card`) and never use `dangerouslySetInnerHTML`.
+   - Installed plugins start with `granted: null` and never run until the user explicitly grants permissions in `/manage/`.
+   - The agent enforces `granted.network` (exact/wildcard hostnames + exact WS origins), `granted.shell`, `granted.storage` (scoped to `~/.deck/plugin-data/<id>.json`), and `granted.notify` on every call; code plugins run in isolated child processes over NDJSON stdio RPC.
 
 ---
 

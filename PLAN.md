@@ -200,6 +200,12 @@ d:\Deck\
 3. *(Optional)* Add self-signed **HTTPS on the LAN port** (generate a local CA, show install instructions/QR for the phone) to unlock Wake Lock, service workers and full PWA install.
 4. *(Optional)* Add an **MCP server mode** (`deck mcp`) exposing `get_layout`, `add_item`, `move_item`, `remove_item`, `set_theme`, `undo` over stdio so AI assistants can arrange your deck.
 
+#### Phase 7 — Plugin System (Compatible with Nookdeck Manifests)
+1. **Shared Schema & Manifest Validator (`tasks/21`)**: Extend `@deck/shared` with `widget: "plugin"`, `action: { type: "plugin" }`, `{ type: "plugin", items }` WS push, `{ type: "plugin-card-action" }` reference-only client frames, and 8 safe renderers (`stat`, `gauge`, `text`, `list`, `chart`, `image`, `status`, `card`). Parse `deck.json` and `nookdeck.json` manifests strictly.
+2. **Plugin Store & No-Code Runtime (`tasks/22`)**: Install from local path or GitHub URL into `~/.deck/plugins/<id>/`, require explicit permission grants (`granted: null` on install), run `http` (host-allowlisted) and `command` (`shell`-gated) pollers/actions, and expose localhost-only `/api/plugins*`.
+3. **Isolated Code-Plugin Host (`tasks/23`)**: Run `main` code plugins in isolated Node child processes over NDJSON stdio RPC with permission-checked `ctx.net.fetch`, scoped `ctx.storage` (`~/.deck/plugin-data/<id>.json`), `ctx.notify`, and bounded log buffers.
+4. **Phone Renderers & Manage Plugins Tab (`tasks/24`)**: Render all 8 safe plugin renderers in `apps/deck` (no raw HTML/JS), and manage/install/grant/configure/place plugins in `apps/manage`.
+
 ---
 
 ### Key Pitfalls
