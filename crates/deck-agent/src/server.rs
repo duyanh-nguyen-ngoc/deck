@@ -10,11 +10,12 @@ use axum::extract::ws::{WebSocket, WebSocketUpgrade};
 use axum::extract::{FromRequestParts, Path, Query, State};
 use axum::http::{header, HeaderMap, HeaderValue, Request, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{delete, get, post};
+use axum::routing::{delete, get, post, put};
 use axum::{Json, Router};
 use deck_core::config::ConfigStore;
 use deck_core::guard::{self, RequestHeaders, LOCAL_NAMES};
 use deck_core::pairing::{cookie_header, DeviceSummary, PairingService};
+use deck_core::plugins::store::PluginStore;
 use deck_core::ratelimit::PinRateLimiter;
 use deck_core::schema::{ClientMessage, Layout, ServerMessage};
 use deck_core::webhooks::WebhookStore;
@@ -27,6 +28,7 @@ use tokio::sync::{broadcast, RwLock};
 use crate::actions::{ActionRunner, NoopActionSink};
 use crate::platform::win32::Win32Platform;
 use crate::platform::{Platform, VolumeChange};
+use crate::plugins::runtime::PluginRuntime;
 use crate::stats::StatsService;
 use crate::weather::WeatherService;
 
@@ -58,6 +60,8 @@ pub struct AppState {
     pub platform: Arc<dyn Platform>,
     pub action_runner: Arc<ActionRunner>,
     pub stats: tokio::sync::Mutex<StatsService>,
+    pub plugin_store: Arc<PluginStore>,
+    pub plugin_runtime: Arc<PluginRuntime>,
 }
 
 impl AppState {
@@ -73,6 +77,7 @@ impl AppState {
             platform.clone(),
             Arc::new(NoopActionSink),
         ));
+        let plugin_store = Arc::new(PluginStore::new(data_dir.clone()));
 
         Self {
             port,
@@ -87,6 +92,8 @@ impl AppState {
             platform,
             action_runner,
             stats: tokio::sync::Mutex::new(StatsService::new()),
+            plugin_store: plugin_store.clone(),
+            plugin_runtime: Arc::new(PluginRuntime::new(plugin_store)),
         }
     }
 
@@ -155,19 +162,158 @@ pub fn app(state: Arc<AppState>) -> Router {
         .route("/api/apps/icon", get(app_icon))
         .route("/api/weather", get(get_weather))
         .route("/api/weather/geocode", get(geocode))
-        .route("/api/plugins", get(not_implemented).post(not_implemented))
-        .route("/api/plugins/{id}", delete(not_implemented))
-        .route(
-            "/api/plugins/{id}/{operation}",
-            get(not_implemented)
-                .post(not_implemented)
-                .put(not_implemented),
-        )
+        .route("/api/plugins", get(list_plugins).post(install_plugin))
+        .route("/api/plugins/{id}", delete(delete_plugin))
+        .route("/api/plugins/{id}/grant", post(plugin_grant))
+        .route("/api/plugins/{id}/enabled", post(plugin_enabled))
+        .route("/api/plugins/{id}/settings", put(plugin_settings))
+        .route("/api/plugins/{id}/logs", get(plugin_logs))
+        .route("/api/plugins/{id}/restart", post(plugin_control))
+        .route("/api/plugins/{id}/stop", post(plugin_control))
         .with_state(state)
 }
 
-async fn not_implemented() -> Response {
-    StatusCode::NOT_FOUND.into_response()
+async fn list_plugins(State(state): State<Arc<AppState>>, headers: HeaderMap) -> Response {
+    if let Some(denied) = state.deny("GET", &headers) {
+        return denied;
+    }
+    Json(state.plugin_store.list()).into_response()
+}
+
+async fn install_plugin(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> Response {
+    if let Some(denied) = state.deny("POST", &headers) {
+        return denied;
+    }
+    let source = body
+        .get("source")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
+    let path = std::path::PathBuf::from(&source);
+    let result = if path.exists() {
+        state.plugin_store.install_from_local(&path)
+    } else {
+        let owner_repo = source
+            .trim_start_matches("https://github.com/")
+            .trim_end_matches('/');
+        let fetch = |url: &str| {
+            let client = reqwest::blocking::Client::new();
+            client.get(url).send().ok()?.text().ok()
+        };
+        state.plugin_store.install_from_github(owner_repo, fetch)
+    };
+
+    match result {
+        Ok(state) => Json(state).into_response(),
+        Err(error) => bad_request(&error),
+    }
+}
+
+async fn delete_plugin(
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    if let Some(denied) = state.deny("DELETE", &headers) {
+        return denied;
+    }
+    let removed = state.plugin_store.remove(&id);
+    Json(json!({"removed": removed})).into_response()
+}
+
+async fn plugin_grant(
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> Response {
+    if let Some(denied) = state.deny("POST", &headers) {
+        return denied;
+    }
+    let permissions = match serde_json::from_value::<deck_core::plugins::manifest::PluginPermissions>(
+        body.get("permissions").cloned().unwrap_or(Value::Null),
+    ) {
+        Ok(permissions) => permissions,
+        Err(error) => return bad_request(&error.to_string()),
+    };
+    match state.plugin_store.grant(&id, permissions) {
+        Some(state) => Json(state).into_response(),
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
+async fn plugin_enabled(
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> Response {
+    if let Some(denied) = state.deny("POST", &headers) {
+        return denied;
+    }
+    match state.plugin_store.set_enabled(
+        &id,
+        body.get("enabled")
+            .and_then(Value::as_bool)
+            .unwrap_or(false),
+    ) {
+        Some(state) => Json(state).into_response(),
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
+async fn plugin_settings(
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> Response {
+    if let Some(denied) = state.deny("PUT", &headers) {
+        return denied;
+    }
+    let settings = body
+        .as_object()
+        .map(|map| {
+            map.iter()
+                .filter_map(|(key, value)| match value {
+                    Value::String(text) => Some((key.clone(), Value::String(text.clone()))),
+                    Value::Number(number) => Some((key.clone(), Value::Number(number.clone()))),
+                    Value::Bool(flag) => Some((key.clone(), Value::Bool(*flag))),
+                    _ => None,
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    match state.plugin_store.set_settings(&id, settings) {
+        Some(state) => Json(state).into_response(),
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
+async fn plugin_logs(
+    State(_state): State<Arc<AppState>>,
+    Path(_id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    if let Some(denied) = _state.deny("GET", &headers) {
+        return denied;
+    }
+    Json(json!({"lines": []})).into_response()
+}
+
+async fn plugin_control(
+    State(_state): State<Arc<AppState>>,
+    Path(_id): Path<String>,
+    headers: HeaderMap,
+) -> Response {
+    if let Some(denied) = _state.deny("POST", &headers) {
+        return denied;
+    }
+    StatusCode::NO_CONTENT.into_response()
 }
 
 async fn serve_embedded(
@@ -458,15 +604,30 @@ async fn handle_client_frame(state: &Arc<AppState>, text: &str) {
                 .find(|p| p.id == frame.page_id)
                 .cloned();
             if let Some(page) = page {
-                let valid = page.items.iter().any(|item| {
-                    matches!(item, deck_core::schema::Item::Widget { data } if data.id == frame.item_id && data.widget == deck_core::schema::WidgetKind::Plugin)
-                });
-                if valid {
+                let target = page
+                    .items
+                    .iter()
+                    .find(|item| {
+                        matches!(item, deck_core::schema::Item::Widget { data } if data.id == frame.item_id && data.widget == deck_core::schema::WidgetKind::Plugin)
+                    })
+                    .cloned();
+                if let Some(deck_core::schema::Item::Widget { data }) = target {
                     state
                         .executed
                         .lock()
                         .await
                         .push(ExecutedEvent::PluginCardAction(frame.action.clone()));
+
+                    let runtime = state.plugin_runtime.clone();
+                    let plugin_id = data
+                        .plugin
+                        .as_ref()
+                        .map(|reference| reference.id.clone())
+                        .unwrap_or_default();
+                    let action = frame.action.clone();
+                    tokio::spawn(async move {
+                        let _ = runtime.run_action(&plugin_id, &action).await;
+                    });
                 }
             }
         }
@@ -718,6 +879,17 @@ pub async fn run_server(state: Arc<AppState>, port: u16) -> anyhow::Result<()> {
             let sample = service.sample();
             drop(service);
             stats_state.broadcast(ServerMessage::Stats { stats: sample });
+        }
+    });
+
+    let plugin_state = state.clone();
+    tokio::spawn(async move {
+        let mut interval = tokio::time::interval(std::time::Duration::from_secs(5));
+        loop {
+            interval.tick().await;
+            let layout = plugin_state.layout.read().await.clone();
+            let items = plugin_state.plugin_runtime.refresh(&layout).await;
+            plugin_state.broadcast(ServerMessage::Plugin { items });
         }
     });
 

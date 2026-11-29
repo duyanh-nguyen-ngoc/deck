@@ -5,7 +5,8 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-pub type SettingsMap = BTreeMap<String, Value>;
+pub type SettingsValue = Value;
+pub type SettingsMap = BTreeMap<String, SettingsValue>;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]

@@ -4,6 +4,7 @@ pub mod config;
 pub mod grid;
 pub mod guard;
 pub mod pairing;
+pub mod plugins;
 pub mod ratelimit;
 pub mod schema;
 pub mod webhooks;
