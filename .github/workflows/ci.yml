@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  verify:
+  verify-web-and-ts:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -29,3 +29,34 @@ jobs:
 
       - name: Build all workspaces
         run: npm run build
+
+  verify-rust:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 26 (for embedded frontend assets)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: 'npm'
+
+      - name: Build embedded web UIs
+        run: |
+          npm ci
+          npm run build
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run Rust tests
+        run: cargo test --workspace
